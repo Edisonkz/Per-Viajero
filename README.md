@@ -15,7 +15,7 @@
 | **Aplicación** | **PerúViajero** (Android Nativo — Kotlin + Material Design 3) |
 | **Integrantes** | • Kevin Salazar de Jesús<br>• Edison Edgar Sivipaucar Quispe<br>• Gerson Osmar Machuca Abanto |
 | **Arquitectura** | Capas desacopladas (`ui/` → `data/repository/` → `services/` + `network/`) con `ServiceLocator` |
-| **Compilación** | Debug + Release optimizado con **R8**, `lintVitalRelease` y **31 pruebas unitarias JVM** |
+| **Compilación** | Debug + Release optimizado con **R8**, `lintVitalRelease`, **SQLite (`peruviajero.db` — 5 tablas)** y **34 pruebas unitarias JVM** |
 
 ---
 
@@ -90,7 +90,8 @@ Definidas en [`app/src/main/assets/services/usuarios.json`](app/src/main/assets/
 4. **Cotizador, Pasarela SSL y Boleto Oficial QR:** Rediseño fiel a los mockups aprobados (`docs/mockups_ux_ui/07..09`), Manifiesto SUTRAN con DNI, tarjeta virtual interactiva / Yape / Plin / CIP y Boarding Pass perforado con QR vectorial (`QrVisualView`).
 5. **Bandeja de Avisos Turísticos (`🔔`):** Parseo JSON seguro (`AvisoPayloadParser`), filtros por tipo, acción rápida *"Marcar leído"* y detalle con enlace oficial sanitizado.
 6. **Módulo Ejecutivo de Administrador:** Cambio automático de paleta a *Andean Slate* (`#1B3B4B`), gestión de reservas por destino/estado, CRUD de destinos con API Ubigeo Perú y emisión de alertas Push.
-7. **Soporte Light & Dark Mode + Edge-to-Edge:** Adaptación completa a tema claro/oscuro y barras del sistema (Android 15/16).
+7. **Persistencia Relacional SQLite (Semanas 16 y 17) + Ficheros CSV/TXT (Semanas 11–13):** Base de datos nativa `peruviajero.db` (`PeruViajeroDbHelper` con 5 tablas normalizadas, `PRIMARY KEY`, `UNIQUE`, `CHECK` y `FOREIGN KEY`) que alimenta 3 nuevas pantallas: **Presupuesto y Gastos** (`PresupuestoViajeActivity` con `GROUP BY` y exportación `.csv`), **Mochila Inteligente y Diario Offline** (`EquipajeChecklistActivity` con kits por clima y exportación `.txt`), y **Pasaporte Digital y Cupones Perú** (`PasaporteViajeroActivity` con sellos por región, niveles de viajero y cupones administrables), más un **Inspector SQLite en vivo** en `DiagnosticoLogsActivity`.
+8. **Soporte Light & Dark Mode + Edge-to-Edge:** Adaptación completa a tema claro/oscuro y barras del sistema (Android 15/16).
 
 ---
 

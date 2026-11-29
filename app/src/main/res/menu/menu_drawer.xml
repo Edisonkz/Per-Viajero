@@ -19,6 +19,18 @@
             android:id="@+id/drawer_guia_iperu"
             android:icon="@drawable/ic_guia"
             android:title="Guía e IPERÚ" />
+        <item
+            android:id="@+id/drawer_presupuesto"
+            android:icon="@drawable/ic_receipt"
+            android:title="Presupuesto y Gastos" />
+        <item
+            android:id="@+id/drawer_equipaje_diario"
+            android:icon="@drawable/ic_book_guide"
+            android:title="Mochila y Diario Offline" />
+        <item
+            android:id="@+id/drawer_pasaporte"
+            android:icon="@drawable/ic_star"
+            android:title="Pasaporte y Cupones Perú" />
     </group>
 
     <group android:id="@+id/group_cuenta_sistema">

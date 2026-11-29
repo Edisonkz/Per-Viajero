@@ -3,6 +3,9 @@
     <files-path
         name="captured_photos"
         path="Pictures/" />
+    <files-path
+        name="exported_reports"
+        path="Exports/" />
     <cache-path
         name="temp_photos"
         path="Pictures/" />

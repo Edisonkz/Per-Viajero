@@ -78,17 +78,33 @@ class DiagnosticoLogsActivity : AppCompatActivity() {
         val cacheKb = ApiClient.getCacheSizeBytes() / 1024.0
         val fcmConfigured = PushNotificationManager.isFirebaseConfigured(this)
         val fcmToken = ServiceLocator.getSessionRepository(this).getFcmToken()
+        val sqlite = ServiceLocator.getSqliteDao(this).obtenerResumenDiagnostico()
 
         tvResumen.text = String.format(
             Locale.US,
             "• Conectividad: %s\n" +
                 "• Caché HTTP OkHttp: %.1f KB\n" +
                 "• Firebase Push (FCM): %s\n" +
-                "• Token registrado: %s",
+                "• Token registrado: %s\n\n" +
+                "• Base de Datos SQLite (%s v%d — %.1f KB):\n" +
+                "   - gastos_viaje: %d registros\n" +
+                "   - checklist_equipaje: %d ítems\n" +
+                "   - bitacora_viaje: %d notas (FK → pasaporte_sellos)\n" +
+                "   - pasaporte_sellos: %d/%d regiones selladas\n" +
+                "   - cupones_agencia: %d promociones",
             if (online) "En línea" else "Offline",
             cacheKb,
             if (fcmConfigured) "Activo (google-services.json detectado)" else "Modo Push Local listo (sin google-services.json)",
-            fcmToken.ifEmpty { "Pendiente" }
+            fcmToken.ifEmpty { "Pendiente" },
+            sqlite.dbName,
+            sqlite.dbVersion,
+            sqlite.sizeKb,
+            sqlite.totalGastos,
+            sqlite.totalEquipaje,
+            sqlite.totalBitacora,
+            sqlite.sellosDesbloqueados,
+            sqlite.totalSellos,
+            sqlite.totalCupones
         )
 
         val logs = AppLogger.obtenerLogs()

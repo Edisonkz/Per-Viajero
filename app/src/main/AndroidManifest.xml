@@ -135,6 +135,24 @@
             android:exported="false"
             android:parentActivityName=".ui.BandejaAvisosActivity" />
 
+        <activity
+            android:name=".ui.PresupuestoViajeActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.EquipajeChecklistActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.PasaporteViajeroActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity"
+            android:windowSoftInputMode="adjustResize" />
+
         <receiver
             android:name=".util.AvisoPushReceiver"
             android:exported="false" />

@@ -2,6 +2,8 @@ package pe.edu.utp.perviajero.di
 
 import android.content.Context
 import pe.edu.utp.perviajero.data.local.PreferencesHelper
+import pe.edu.utp.perviajero.data.local.sqlite.PeruViajeroDbHelper
+import pe.edu.utp.perviajero.data.local.sqlite.ViajeroSqliteDao
 import pe.edu.utp.perviajero.data.repository.AvisoRepository
 import pe.edu.utp.perviajero.data.repository.ComunidadRepository
 import pe.edu.utp.perviajero.data.repository.DestinoRepository
@@ -40,6 +42,7 @@ object ServiceLocator {
     @Volatile private var sessionRepo: SessionRepository? = null
     @Volatile private var avisoRepo: AvisoRepository? = null
     @Volatile private var ubigeoService: UbigeoPeruService? = null
+    @Volatile private var sqliteDao: ViajeroSqliteDao? = null
 
     private val routingServiceInstance: RoutingService by lazy { RoutingService() }
 
@@ -110,6 +113,15 @@ object ServiceLocator {
                 prefs = PreferencesHelper.getInstance(context),
                 apiService = ApiClient.ubigeoService
             ).also { ubigeoService = it }
+        }
+    }
+
+    fun getSqliteDao(context: Context): ViajeroSqliteDao {
+        return sqliteDao ?: synchronized(this) {
+            sqliteDao ?: ViajeroSqliteDao(
+                context = context.applicationContext,
+                dbHelper = PeruViajeroDbHelper(context.applicationContext)
+            ).also { sqliteDao = it }
         }
     }
 
