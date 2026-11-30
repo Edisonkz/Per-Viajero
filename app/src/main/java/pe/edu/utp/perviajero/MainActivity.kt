@@ -424,6 +424,10 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
             R.id.drawer_presupuesto -> startActivity(Intent(this, pe.edu.utp.perviajero.ui.PresupuestoViajeActivity::class.java))
             R.id.drawer_equipaje_diario -> startActivity(Intent(this, pe.edu.utp.perviajero.ui.EquipajeChecklistActivity::class.java))
             R.id.drawer_pasaporte -> startActivity(Intent(this, pe.edu.utp.perviajero.ui.PasaporteViajeroActivity::class.java))
+            R.id.drawer_mapa_explorador -> startActivity(Intent(this, pe.edu.utp.perviajero.ui.MapaExploradorActivity::class.java))
+            R.id.drawer_comparador -> startActivity(Intent(this, pe.edu.utp.perviajero.ui.ComparadorDestinosActivity::class.java))
+            R.id.drawer_utilidades -> startActivity(Intent(this, pe.edu.utp.perviajero.ui.UtilidadesViajeroActivity::class.java))
+            R.id.drawer_sos -> startActivity(Intent(this, pe.edu.utp.perviajero.ui.SosEmergenciaActivity::class.java))
             R.id.drawer_cambiar_rol -> alternarRolDesdeDrawer()
             R.id.drawer_modo_oscuro -> {
                 val nuevoModo = !sessionRepo.isDarkMode()

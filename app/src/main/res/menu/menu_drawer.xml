@@ -31,6 +31,22 @@
             android:id="@+id/drawer_pasaporte"
             android:icon="@drawable/ic_star"
             android:title="Pasaporte y Cupones Perú" />
+        <item
+            android:id="@+id/drawer_mapa_explorador"
+            android:icon="@drawable/ic_map_route"
+            android:title="Mapa Explorador Nacional" />
+        <item
+            android:id="@+id/drawer_comparador"
+            android:icon="@drawable/ic_destinos"
+            android:title="Comparador de Destinos" />
+        <item
+            android:id="@+id/drawer_utilidades"
+            android:icon="@drawable/ic_explore_mountain"
+            android:title="Moneda, Altitud y Quechua" />
+        <item
+            android:id="@+id/drawer_sos"
+            android:icon="@drawable/ic_notifications"
+            android:title="Centro SOS y Emergencias" />
     </group>
 
     <group android:id="@+id/group_cuenta_sistema">
