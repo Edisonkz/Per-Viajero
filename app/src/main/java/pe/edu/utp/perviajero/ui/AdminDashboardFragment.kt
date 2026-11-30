@@ -110,6 +110,15 @@ class AdminDashboardFragment : Fragment() {
             (activity as? MainActivity)?.seleccionarTab(MainActivity.MainTab.ITINERARIO)
         }
         btnAdminEmitirPush.setOnClickListener { mostrarDialogoEmitirAlertaAdmin() }
+        view.findViewById<MaterialButton>(R.id.btnAdminAlertasCheckIn).setOnClickListener {
+            startActivity(android.content.Intent(requireContext(), AdminAlertasReservasActivity::class.java))
+        }
+        view.findViewById<MaterialButton>(R.id.btnAdminReportesSutran).setOnClickListener {
+            startActivity(android.content.Intent(requireContext(), AdminReportesActivity::class.java))
+        }
+        view.findViewById<MaterialButton>(R.id.btnAdminGestorCupones).setOnClickListener {
+            startActivity(android.content.Intent(requireContext(), AdminCuponesActivity::class.java))
+        }
 
         configurarFiltros()
         cargarDatosDashboard()

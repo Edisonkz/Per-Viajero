@@ -245,6 +245,68 @@
                     app:iconTint="@color/colorAdminPrimary"
                     app:strokeColor="@color/colorAdminPrimary" />
             </LinearLayout>
+
+            <!-- Segunda fila de acciones operativas Admin: Alertas | Reportes | Cupones -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAdminAlertasCheckIn"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="6dp"
+                    android:text="Alertas &amp; PDF"
+                    android:textAllCaps="false"
+                    android:textColor="@color/colorAdminPrimary"
+                    android:textSize="10.5sp"
+                    app:cornerRadius="17dp"
+                    app:strokeColor="@color/colorAdminPrimary" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAdminReportesSutran"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_marginHorizontal="4dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="6dp"
+                    android:text="Reportes"
+                    android:textAllCaps="false"
+                    android:textColor="@color/colorAdminPrimary"
+                    android:textSize="10.5sp"
+                    app:cornerRadius="17dp"
+                    app:strokeColor="@color/colorAdminPrimary" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnAdminGestorCupones"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="34dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minWidth="0dp"
+                    android:paddingHorizontal="6dp"
+                    android:text="Cupones"
+                    android:textAllCaps="false"
+                    android:textColor="@color/colorAdminPrimary"
+                    android:textSize="10.5sp"
+                    app:cornerRadius="17dp"
+                    app:strokeColor="@color/colorAdminPrimary" />
+            </LinearLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
