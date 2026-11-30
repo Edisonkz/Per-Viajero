@@ -2,121 +2,83 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <group android:id="@+id/group_herramientas">
-        <item
-            android:id="@+id/drawer_mapa_gps"
-            android:icon="@drawable/ic_location"
-            android:title="Mapa GPS y Rutas" />
-        <item
-            android:id="@+id/drawer_brujula"
-            android:icon="@drawable/ic_compass"
-            android:title="Brújula Offline" />
-        <item
-            android:id="@+id/drawer_itinerario"
-            android:icon="@drawable/ic_calendar"
-            android:title="Mi Itinerario Semanal" />
-        <item
-            android:id="@+id/drawer_guia_iperu"
-            android:icon="@drawable/ic_guia"
-            android:title="Guía e IPERÚ" />
-        <item
-            android:id="@+id/drawer_presupuesto"
-            android:icon="@drawable/ic_receipt"
-            android:title="Presupuesto y Gastos" />
-        <item
-            android:id="@+id/drawer_equipaje_diario"
-            android:icon="@drawable/ic_book_guide"
-            android:title="Mochila y Diario Offline" />
-        <item
-            android:id="@+id/drawer_pasaporte"
-            android:icon="@drawable/ic_star"
-            android:title="Pasaporte y Cupones Perú" />
-        <item
-            android:id="@+id/drawer_mapa_explorador"
-            android:icon="@drawable/ic_map_route"
-            android:title="Mapa Explorador Nacional" />
-        <item
-            android:id="@+id/drawer_comparador"
-            android:icon="@drawable/ic_destinos"
-            android:title="Comparador de Destinos" />
-        <item
-            android:id="@+id/drawer_utilidades"
-            android:icon="@drawable/ic_explore_mountain"
-            android:title="Moneda, Altitud y Quechua" />
-        <item
-            android:id="@+id/drawer_sos"
-            android:icon="@drawable/ic_notifications"
-            android:title="Centro SOS y Emergencias" />
+    <item android:title="Herramientas del Viajero">
+        <menu>
+            <item
+                android:id="@+id/drawer_mapa_gps"
+                android:icon="@drawable/ic_location"
+                android:title="Mapa GPS y Rutas" />
+            <item
+                android:id="@+id/drawer_brujula"
+                android:icon="@drawable/ic_compass"
+                android:title="Brújula Offline" />
+            <item
+                android:id="@+id/drawer_itinerario"
+                android:icon="@drawable/ic_calendar"
+                android:title="Mi Itinerario Semanal" />
+            <item
+                android:id="@+id/drawer_guia_iperu"
+                android:icon="@drawable/ic_guia"
+                android:title="Guía e IPERÚ" />
+            <item
+                android:id="@+id/drawer_presupuesto"
+                android:icon="@drawable/ic_receipt"
+                android:title="Presupuesto y Gastos" />
+            <item
+                android:id="@+id/drawer_equipaje_diario"
+                android:icon="@drawable/ic_book_guide"
+                android:title="Mochila y Diario Offline" />
+            <item
+                android:id="@+id/drawer_pasaporte"
+                android:icon="@drawable/ic_star"
+                android:title="Pasaporte y Cupones Perú" />
+            <item
+                android:id="@+id/drawer_mapa_explorador"
+                android:icon="@drawable/ic_map_route"
+                android:title="Mapa Explorador Nacional" />
+            <item
+                android:id="@+id/drawer_comparador"
+                android:icon="@drawable/ic_destinos"
+                android:title="Comparador de Destinos" />
+            <item
+                android:id="@+id/drawer_utilidades"
+                android:icon="@drawable/ic_explore_mountain"
+                android:title="Moneda, Altitud y Quechua" />
+            <item
+                android:id="@+id/drawer_sos"
+                android:icon="@drawable/ic_notifications"
+                android:title="Centro SOS y Emergencias" />
+        </menu>
+    </item>
 
-        <!-- Herramientas exclusivas Administrador (B2B Agencia) -->
-        <item
-            android:id="@+id/drawer_admin_inicio"
-            android:icon="@drawable/ic_dashboard"
-            android:title="Inicio (Dashboard Ejecutivo)"
-            android:visible="false" />
-        <item
-            android:id="@+id/drawer_admin_reservas"
-            android:icon="@drawable/ic_receipt"
-            android:title="Reservas por Horario y Terminal"
-            android:visible="false" />
-        <item
-            android:id="@+id/drawer_admin_guias"
-            android:icon="@drawable/ic_person"
-            android:title="Gestión de Guías Oficiales"
-            android:visible="false" />
-        <item
-            android:id="@+id/drawer_admin_terminales"
-            android:icon="@drawable/ic_map_route"
-            android:title="Terminales y Horarios SUTRAN"
-            android:visible="false" />
-        <item
-            android:id="@+id/drawer_admin_empresa"
-            android:icon="@drawable/ic_logo_peruviajero_agency"
-            android:title="Datos Fiscales MINCETUR"
-            android:visible="false" />
-        <item
-            android:id="@+id/drawer_admin_alertas"
-            android:icon="@drawable/ic_check_circle"
-            android:title="Alertas &amp; Check-in Reservas"
-            android:visible="false" />
-        <item
-            android:id="@+id/drawer_admin_reportes"
-            android:icon="@drawable/ic_receipt"
-            android:title="Reportes Ejecutivos"
-            android:visible="false" />
-        <item
-            android:id="@+id/drawer_admin_cupones"
-            android:icon="@drawable/ic_star"
-            android:title="Gestor de Cupones Agencia"
-            android:visible="false" />
-    </group>
-
-    <group android:id="@+id/group_cuenta_sistema">
-        <item
-            android:id="@+id/drawer_cambiar_rol"
-            android:icon="@drawable/ic_dashboard"
-            android:title="Cambiar a Modo Admin" />
-        <item
-            android:id="@+id/drawer_modo_oscuro"
-            android:icon="@drawable/ic_ajustes"
-            android:title="Modo Oscuro"
-            app:actionLayout="@layout/drawer_switch_dark_mode" />
-        <item
-            android:id="@+id/drawer_permisos_diagnostico"
-            android:icon="@drawable/ic_bug_report"
-            android:title="Permisos y Diagnóstico" />
-        <item
-            android:id="@+id/drawer_ajustes_perfil"
-            android:icon="@drawable/ic_person"
-            android:title="Mi Perfil y Cuenta" />
-        <item
-            android:id="@+id/drawer_onboarding"
-            android:icon="@drawable/ic_logo_peruviajero_agency"
-            android:title="Ver Bienvenida" />
-        <item
-            android:id="@+id/drawer_login_logout"
-            android:icon="@drawable/ic_check_circle"
-            android:title="Cerrar Sesión" />
-    </group>
+    <item android:title="Cuenta y Sistema">
+        <menu>
+            <item
+                android:id="@+id/drawer_cambiar_rol"
+                android:icon="@drawable/ic_dashboard"
+                android:title="Cambiar a Modo Admin" />
+            <item
+                android:id="@+id/drawer_modo_oscuro"
+                android:icon="@drawable/ic_ajustes"
+                android:title="Modo Oscuro"
+                app:actionLayout="@layout/drawer_switch_dark_mode" />
+            <item
+                android:id="@+id/drawer_permisos_diagnostico"
+                android:icon="@drawable/ic_bug_report"
+                android:title="Permisos y Diagnóstico" />
+            <item
+                android:id="@+id/drawer_ajustes_perfil"
+                android:icon="@drawable/ic_person"
+                android:title="Mi Perfil y Cuenta" />
+            <item
+                android:id="@+id/drawer_onboarding"
+                android:icon="@drawable/ic_logo_peruviajero_agency"
+                android:title="Ver Bienvenida" />
+            <item
+                android:id="@+id/drawer_login_logout"
+                android:icon="@drawable/ic_check_circle"
+                android:title="Cerrar Sesión" />
+        </menu>
+    </item>
 
 </menu>

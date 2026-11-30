@@ -35,9 +35,9 @@ class AdminInicioDashboardFragment : Fragment() {
     private lateinit var tvKpiTopDestino: TextView
     private lateinit var layoutEstados: LinearLayout
     private lateinit var layoutIngresos: LinearLayout
-    private lateinit var btnTerminales: MaterialButton
-    private lateinit var btnGuias: MaterialButton
-    private lateinit var btnCupones: MaterialButton
+    private lateinit var tvCountTerminales: TextView
+    private lateinit var tvCountGuias: TextView
+    private lateinit var tvCountCupones: TextView
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -57,30 +57,21 @@ class AdminInicioDashboardFragment : Fragment() {
         tvKpiTopDestino = view.findViewById(R.id.tvDashKpiTopDestino)
         layoutEstados = view.findViewById(R.id.layoutDashEstadosBarras)
         layoutIngresos = view.findViewById(R.id.layoutDashIngresosDestinos)
-        btnTerminales = view.findViewById(R.id.btnDashTerminales)
-        btnGuias = view.findViewById(R.id.btnDashGuias)
-        btnCupones = view.findViewById(R.id.btnDashCupones)
+        tvCountTerminales = view.findViewById(R.id.tvDashCountTerminales)
+        tvCountGuias = view.findViewById(R.id.tvDashCountGuias)
+        tvCountCupones = view.findViewById(R.id.tvDashCountCupones)
 
         view.findViewById<MaterialButton>(R.id.btnDashIrReservas).setOnClickListener {
-            (activity as? MainActivity)?.seleccionarTab(MainActivity.MainTab.RESERVAS)
+            (activity as? MainActivity)?.seleccionarTab(MainActivity.MainTab.COMUNIDAD)
         }
         view.findViewById<MaterialButton>(R.id.btnDashAlertasCheckIn).setOnClickListener {
             startActivity(Intent(requireContext(), AdminAlertasReservasActivity::class.java))
         }
-        btnTerminales.setOnClickListener {
-            startActivity(Intent(requireContext(), AdminTerminalesActivity::class.java))
-        }
-        btnGuias.setOnClickListener {
-            startActivity(Intent(requireContext(), AdminGuiasActivity::class.java))
-        }
-        btnCupones.setOnClickListener {
-            startActivity(Intent(requireContext(), AdminCuponesActivity::class.java))
+        view.findViewById<MaterialButton>(R.id.btnDashIrAgencia).setOnClickListener {
+            (activity as? MainActivity)?.seleccionarTab(MainActivity.MainTab.RESERVAS)
         }
         view.findViewById<MaterialButton>(R.id.btnDashReportesSutran).setOnClickListener {
             startActivity(Intent(requireContext(), AdminReportesActivity::class.java))
-        }
-        view.findViewById<MaterialButton>(R.id.btnDashEmpresaFiscal).setOnClickListener {
-            startActivity(Intent(requireContext(), AdminEmpresaActivity::class.java))
         }
 
         cargarIndicadores()
@@ -113,9 +104,9 @@ class AdminInicioDashboardFragment : Fragment() {
         tvKpiEfectividad.text = "$efectividad%"
         tvKpiTopDestino.text = topDestino
 
-        btnTerminales.text = "Terminales\n(${sqlite.totalTerminales} SQLite)"
-        btnGuias.text = "Guías\n(${sqlite.totalGuias} oficiales)"
-        btnCupones.text = "Cupones\n(${sqlite.totalCupones} SQLite)"
+        tvCountTerminales.text = sqlite.totalTerminales.toString()
+        tvCountGuias.text = sqlite.totalGuias.toString()
+        tvCountCupones.text = sqlite.totalCupones.toString()
 
         // Render visual de estados
         val density = resources.displayMetrics.density

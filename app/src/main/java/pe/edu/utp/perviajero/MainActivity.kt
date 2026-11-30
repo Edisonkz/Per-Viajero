@@ -38,6 +38,7 @@ import com.google.android.material.switchmaterial.SwitchMaterial
 import pe.edu.utp.perviajero.ui.view.DrawerHeaderBgView
 import pe.edu.utp.perviajero.data.model.RolUsuario
 import pe.edu.utp.perviajero.di.ServiceLocator
+import pe.edu.utp.perviajero.ui.AdminAgenciaFragment
 import pe.edu.utp.perviajero.ui.AdminCatalogoFragment
 import pe.edu.utp.perviajero.ui.AdminDashboardFragment
 import pe.edu.utp.perviajero.ui.AdminInicioDashboardFragment
@@ -103,6 +104,7 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
 
     private var currentTab: MainTab = MainTab.EXPLORAR
     private var lastAdminMode: Boolean? = null
+    private var loadedDrawerAdminMenu: Boolean? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val sessionRepo = ServiceLocator.getSessionRepository(this)
@@ -206,8 +208,8 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
         val initialToolbarRight = toolbar.paddingRight
         val initialToolbarBottom = toolbar.paddingBottom
 
-        // Esquinas derechas redondeadas del DrawerLayout coincidiendo con el diseño mockup
-        val drawerRadius = 28f * density
+        // Fondo redondeado seguro del NavigationView (sin clipToOutline para evitar corrupción de renderizado en DrawerLayout)
+        val drawerRadius = 24f * density
         val drawerBg = MaterialShapeDrawable(
             ShapeAppearanceModel.builder()
                 .setTopRightCorner(CornerFamily.ROUNDED, drawerRadius)
@@ -217,7 +219,6 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
             fillColor = ColorStateList.valueOf(ContextCompat.getColor(this@MainActivity, R.color.colorCardBackground))
         }
         navigationView.background = drawerBg
-        navigationView.clipToOutline = true
 
         val headerView = navigationView.getHeaderView(0)
         val drawerHeaderBg = headerView.findViewById<DrawerHeaderBgView>(R.id.drawerHeaderBg)
@@ -252,7 +253,6 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
             // Cabecera del Drawer con curva envolvente alrededor del notch/cámara
             drawerHeaderBg?.setTopInsetPx(bars.top)
             drawerHeaderContent?.setPadding(hdrLeft, (14 * density).toInt() + bars.top, hdrRight, hdrBottom)
-            navigationView.setPadding(0, 0, 0, bars.bottom)
 
             windowInsets
         }
@@ -299,13 +299,18 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
                 }
             }
             MainTab.COMUNIDAD -> {
-                toolbar.title = "Comunidad"
-                cambiarFragment(ComunidadFragment())
+                if (esModoAdmin()) {
+                    toolbar.title = "Reservas"
+                    cambiarFragment(AdminDashboardFragment())
+                } else {
+                    toolbar.title = "Comunidad"
+                    cambiarFragment(ComunidadFragment())
+                }
             }
             MainTab.RESERVAS -> {
                 if (esModoAdmin()) {
-                    toolbar.title = "Reservas por Horario y Terminal"
-                    cambiarFragment(AdminDashboardFragment())
+                    toolbar.title = "Agencia"
+                    cambiarFragment(AdminAgenciaFragment())
                 } else {
                     toolbar.title = "Mis Reservas"
                     cambiarFragment(MisReservasFragment())
@@ -313,7 +318,7 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
             }
             MainTab.ITINERARIO -> {
                 if (esModoAdmin()) {
-                    toolbar.title = "Catálogo Turístico (Admin)"
+                    toolbar.title = "Catálogo"
                     cambiarFragment(AdminCatalogoFragment())
                 } else {
                     toolbar.title = "Mi Itinerario"
@@ -322,7 +327,7 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
             }
             MainTab.FAVORITOS -> {
                 if (esModoAdmin()) {
-                    toolbar.title = "Mi Perfil y Configuración"
+                    toolbar.title = "Mi Perfil"
                     cambiarFragment(AjustesFragment())
                 } else {
                     toolbar.title = "Mis Favoritos"
@@ -421,42 +426,34 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
             }
         }
 
-        val menu = navigationView.menu
         val isAdmin = sessionRepo.isLoggedIn() && (rol == RolUsuario.ADMIN)
 
-        // Ocultar herramientas exclusivas de Turista / Visitante cuando el rol es Administrador
-        menu.findItem(R.id.drawer_mapa_gps)?.isVisible = !isAdmin
-        menu.findItem(R.id.drawer_mapa_explorador)?.isVisible = !isAdmin
-        menu.findItem(R.id.drawer_brujula)?.isVisible = !isAdmin
-        menu.findItem(R.id.drawer_itinerario)?.isVisible = !isAdmin
-        menu.findItem(R.id.drawer_guia_iperu)?.isVisible = !isAdmin
-        menu.findItem(R.id.drawer_presupuesto)?.isVisible = !isAdmin
-        menu.findItem(R.id.drawer_equipaje_diario)?.isVisible = !isAdmin
-        menu.findItem(R.id.drawer_pasaporte)?.isVisible = !isAdmin
-        menu.findItem(R.id.drawer_comparador)?.isVisible = !isAdmin
-        menu.findItem(R.id.drawer_utilidades)?.isVisible = !isAdmin
-        menu.findItem(R.id.drawer_sos)?.isVisible = !isAdmin
+        // Inflar menú independiente (Admin B2B vs Turista/Visitante) solo al cambiar de rol para evitar corrupción del NavigationView
+        if (loadedDrawerAdminMenu != isAdmin) {
+            navigationView.menu.clear()
+            navigationView.inflateMenu(if (isAdmin) R.menu.menu_drawer_admin else R.menu.menu_drawer)
+            loadedDrawerAdminMenu = isAdmin
+            invalidateOptionsMenu()
+        }
 
-        // Mostrar herramientas B2B exclusivas del Administrador
-        menu.findItem(R.id.drawer_admin_inicio)?.isVisible = isAdmin
-        menu.findItem(R.id.drawer_admin_reservas)?.isVisible = isAdmin
-        menu.findItem(R.id.drawer_admin_guias)?.isVisible = isAdmin
-        menu.findItem(R.id.drawer_admin_terminales)?.isVisible = isAdmin
-        menu.findItem(R.id.drawer_admin_empresa)?.isVisible = isAdmin
-        menu.findItem(R.id.drawer_admin_alertas)?.isVisible = isAdmin
-        menu.findItem(R.id.drawer_admin_reportes)?.isVisible = isAdmin
-        menu.findItem(R.id.drawer_admin_cupones)?.isVisible = isAdmin
-
-        invalidateOptionsMenu()
-
+        val menu = navigationView.menu
         menu.findItem(R.id.drawer_cambiar_rol)?.title =
-            if (rol == RolUsuario.ADMIN) "Cambiar a Modo Turista" else "Cambiar a Modo Admin"
+            if (isAdmin) "Cambiar a Modo Turista" else "Cambiar a Modo Admin"
         menu.findItem(R.id.drawer_login_logout)?.title =
             if (sessionRepo.isLoggedIn()) "Cerrar Sesión" else "Iniciar Sesión"
 
         val darkItem = menu.findItem(R.id.drawer_modo_oscuro)
         val switchDark = darkItem?.actionView?.findViewById<SwitchMaterial>(R.id.switchDrawerDarkMode)
+        switchDark?.setOnCheckedChangeListener(null)
         switchDark?.isChecked = sessionRepo.isDarkMode()
+        switchDark?.setOnCheckedChangeListener { _, isChecked ->
+            if (sessionRepo.isDarkMode() != isChecked) {
+                sessionRepo.setDarkMode(isChecked)
+                AppCompatDelegate.setDefaultNightMode(
+                    if (isChecked) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_NO
+                )
+            }
+        }
     }
 
     override fun onNavigationItemSelected(item: MenuItem): Boolean {
@@ -474,7 +471,9 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
             R.id.drawer_utilidades -> startActivity(Intent(this, pe.edu.utp.perviajero.ui.UtilidadesViajeroActivity::class.java))
             R.id.drawer_sos -> startActivity(Intent(this, pe.edu.utp.perviajero.ui.SosEmergenciaActivity::class.java))
             R.id.drawer_admin_inicio -> seleccionarTab(MainTab.EXPLORAR)
-            R.id.drawer_admin_reservas -> seleccionarTab(MainTab.RESERVAS)
+            R.id.drawer_admin_reservas -> seleccionarTab(MainTab.COMUNIDAD)
+            R.id.drawer_admin_agencia -> seleccionarTab(MainTab.RESERVAS)
+            R.id.drawer_admin_catalogo -> seleccionarTab(MainTab.ITINERARIO)
             R.id.drawer_admin_guias -> startActivity(Intent(this, AdminGuiasActivity::class.java))
             R.id.drawer_admin_terminales -> startActivity(Intent(this, AdminTerminalesActivity::class.java))
             R.id.drawer_admin_empresa -> startActivity(Intent(this, AdminEmpresaActivity::class.java))
@@ -579,8 +578,10 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
         if (isAdmin) {
             tvNavExplorar.text = "Inicio"
             ivNavExplorar.setImageResource(R.drawable.ic_dashboard)
-            tvNavReservas.text = "Reservas"
-            ivNavCenterReservas.setImageResource(R.drawable.ic_receipt)
+            tvNavComunidad.text = "Reservas"
+            ivNavComunidad.setImageResource(R.drawable.ic_receipt)
+            tvNavReservas.text = "Agencia"
+            ivNavCenterReservas.setImageResource(R.drawable.ic_guia)
             tvNavItinerario.text = "Catálogo"
             ivNavItinerario.setImageResource(R.drawable.ic_explore_mountain)
             tvNavFavoritos.text = "Perfil"
@@ -588,6 +589,8 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
         } else {
             tvNavExplorar.text = "Explorar"
             ivNavExplorar.setImageResource(R.drawable.ic_explore_mountain)
+            tvNavComunidad.text = "Comunidad"
+            ivNavComunidad.setImageResource(R.drawable.ic_community)
             tvNavReservas.text = "Mis Reservas"
             ivNavCenterReservas.setImageResource(R.drawable.ic_receipt)
             tvNavItinerario.text = "Itinerario"
@@ -602,24 +605,6 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
         }
 
         actualizarEstilosBarraInferior(currentTab)
-
-        if (currentTab == MainTab.RESERVAS) {
-            if (isAdmin) {
-                toolbar.title = "Reservas por Horario y Terminal"
-                cambiarFragment(AdminDashboardFragment())
-            } else {
-                toolbar.title = "Mis Reservas"
-                cambiarFragment(MisReservasFragment())
-            }
-        } else if (currentTab == MainTab.ITINERARIO) {
-            if (isAdmin) {
-                toolbar.title = "Catálogo Turístico (Admin)"
-                cambiarFragment(AdminCatalogoFragment())
-            } else {
-                toolbar.title = "Mi Itinerario"
-                cambiarFragment(ItinerarioFragment())
-            }
-        }
     }
 
     private fun cambiarFragment(fragment: Fragment) {
