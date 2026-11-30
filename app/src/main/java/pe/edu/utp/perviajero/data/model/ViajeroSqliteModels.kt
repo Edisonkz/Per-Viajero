@@ -62,6 +62,25 @@ data class ContactoEmergencia(
     val mensajeSos: String = "Necesito ayuda urgente. Esta es mi ubicación GPS actual en Perú:"
 ) : Serializable
 
+data class TerminalEmbarque(
+    val id: Long = 0L,
+    val nombreTerminal: String,
+    val ciudad: String,
+    val horario: String,
+    val tipoMovilidad: String,
+    val activo: Boolean = true
+) : Serializable
+
+data class GuiaOficial(
+    val id: Long = 0L,
+    val nombre: String,
+    val idiomas: String,
+    val telefono: String,
+    val licenciaMincetur: String = "MINCETUR-2026",
+    val calificacion: Double = 4.9,
+    val activo: Boolean = true
+) : Serializable
+
 data class SqliteResumenDiagnostico(
     val dbName: String,
     val dbVersion: Int,
@@ -71,5 +90,7 @@ data class SqliteResumenDiagnostico(
     val totalBitacora: Int,
     val totalSellos: Int,
     val sellosDesbloqueados: Int,
-    val totalCupones: Int
+    val totalCupones: Int,
+    val totalTerminales: Int = 0,
+    val totalGuias: Int = 0
 )

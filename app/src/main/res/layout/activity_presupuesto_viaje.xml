@@ -169,15 +169,12 @@
                             android:textSize="13sp"
                             android:textStyle="bold" />
 
-                        <TextView
-                            android:id="@+id/tvDesgloseCategorias"
+                        <LinearLayout
+                            android:id="@+id/layoutDesgloseCategoriasVisual"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:lineSpacingExtra="4dp"
-                            android:textColor="?android:attr/textColorPrimary"
-                            android:textSize="13sp"
-                            tools:text="• Entradas: S/ 215.00 (42%)\n• Hospedaje: S/ 160.00 (31%)" />
+                            android:layout_marginTop="10dp"
+                            android:orientation="vertical" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 

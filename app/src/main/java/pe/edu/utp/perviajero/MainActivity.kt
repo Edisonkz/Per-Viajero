@@ -40,6 +40,12 @@ import pe.edu.utp.perviajero.data.model.RolUsuario
 import pe.edu.utp.perviajero.di.ServiceLocator
 import pe.edu.utp.perviajero.ui.AdminCatalogoFragment
 import pe.edu.utp.perviajero.ui.AdminDashboardFragment
+import pe.edu.utp.perviajero.ui.AdminGuiasActivity
+import pe.edu.utp.perviajero.ui.AdminTerminalesActivity
+import pe.edu.utp.perviajero.ui.AdminEmpresaActivity
+import pe.edu.utp.perviajero.ui.AdminAlertasReservasActivity
+import pe.edu.utp.perviajero.ui.AdminReportesActivity
+import pe.edu.utp.perviajero.ui.AdminCuponesActivity
 import pe.edu.utp.perviajero.ui.AjustesFragment
 import pe.edu.utp.perviajero.ui.BrujulaActivity
 import pe.edu.utp.perviajero.ui.ComunidadFragment
@@ -404,6 +410,31 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
         }
 
         val menu = navigationView.menu
+        val isAdmin = sessionRepo.isLoggedIn() && (rol == RolUsuario.ADMIN)
+
+        // Ocultar herramientas exclusivas de Turista / Visitante cuando el rol es Administrador
+        menu.findItem(R.id.drawer_mapa_gps)?.isVisible = !isAdmin
+        menu.findItem(R.id.drawer_mapa_explorador)?.isVisible = !isAdmin
+        menu.findItem(R.id.drawer_brujula)?.isVisible = !isAdmin
+        menu.findItem(R.id.drawer_itinerario)?.isVisible = !isAdmin
+        menu.findItem(R.id.drawer_guia_iperu)?.isVisible = !isAdmin
+        menu.findItem(R.id.drawer_presupuesto)?.isVisible = !isAdmin
+        menu.findItem(R.id.drawer_equipaje_diario)?.isVisible = !isAdmin
+        menu.findItem(R.id.drawer_pasaporte)?.isVisible = !isAdmin
+        menu.findItem(R.id.drawer_comparador)?.isVisible = !isAdmin
+        menu.findItem(R.id.drawer_utilidades)?.isVisible = !isAdmin
+        menu.findItem(R.id.drawer_sos)?.isVisible = !isAdmin
+
+        // Mostrar herramientas B2B exclusivas del Administrador
+        menu.findItem(R.id.drawer_admin_guias)?.isVisible = isAdmin
+        menu.findItem(R.id.drawer_admin_terminales)?.isVisible = isAdmin
+        menu.findItem(R.id.drawer_admin_empresa)?.isVisible = isAdmin
+        menu.findItem(R.id.drawer_admin_alertas)?.isVisible = isAdmin
+        menu.findItem(R.id.drawer_admin_reportes)?.isVisible = isAdmin
+        menu.findItem(R.id.drawer_admin_cupones)?.isVisible = isAdmin
+
+        invalidateOptionsMenu()
+
         menu.findItem(R.id.drawer_cambiar_rol)?.title =
             if (rol == RolUsuario.ADMIN) "Cambiar a Modo Turista" else "Cambiar a Modo Admin"
         menu.findItem(R.id.drawer_login_logout)?.title =
@@ -428,6 +459,12 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
             R.id.drawer_comparador -> startActivity(Intent(this, pe.edu.utp.perviajero.ui.ComparadorDestinosActivity::class.java))
             R.id.drawer_utilidades -> startActivity(Intent(this, pe.edu.utp.perviajero.ui.UtilidadesViajeroActivity::class.java))
             R.id.drawer_sos -> startActivity(Intent(this, pe.edu.utp.perviajero.ui.SosEmergenciaActivity::class.java))
+            R.id.drawer_admin_guias -> startActivity(Intent(this, AdminGuiasActivity::class.java))
+            R.id.drawer_admin_terminales -> startActivity(Intent(this, AdminTerminalesActivity::class.java))
+            R.id.drawer_admin_empresa -> startActivity(Intent(this, AdminEmpresaActivity::class.java))
+            R.id.drawer_admin_alertas -> startActivity(Intent(this, AdminAlertasReservasActivity::class.java))
+            R.id.drawer_admin_reportes -> startActivity(Intent(this, AdminReportesActivity::class.java))
+            R.id.drawer_admin_cupones -> startActivity(Intent(this, AdminCuponesActivity::class.java))
             R.id.drawer_cambiar_rol -> alternarRolDesdeDrawer()
             R.id.drawer_modo_oscuro -> {
                 val nuevoModo = !sessionRepo.isDarkMode()
@@ -497,6 +534,9 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         menuInflater.inflate(R.menu.menu_main_toolbar, menu)
+        val sessionRepo = ServiceLocator.getSessionRepository(this)
+        val isAdmin = sessionRepo.isLoggedIn() && sessionRepo.getRolActual() == RolUsuario.ADMIN
+        menu?.findItem(R.id.action_brujula)?.isVisible = !isAdmin
         return true
     }
 

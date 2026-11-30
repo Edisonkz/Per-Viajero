@@ -91,7 +91,9 @@ class DiagnosticoLogsActivity : AppCompatActivity() {
                 "   - checklist_equipaje: %d ítems\n" +
                 "   - bitacora_viaje: %d notas (FK → pasaporte_sellos)\n" +
                 "   - pasaporte_sellos: %d/%d regiones selladas\n" +
-                "   - cupones_agencia: %d promociones",
+                "   - cupones_agencia: %d promociones\n" +
+                "   - terminales_embarque: %d terminales SUTRAN\n" +
+                "   - guias_turisticos: %d guías MINCETUR",
             if (online) "En línea" else "Offline",
             cacheKb,
             if (fcmConfigured) "Activo (google-services.json detectado)" else "Modo Push Local listo (sin google-services.json)",
@@ -104,7 +106,9 @@ class DiagnosticoLogsActivity : AppCompatActivity() {
             sqlite.totalBitacora,
             sqlite.sellosDesbloqueados,
             sqlite.totalSellos,
-            sqlite.totalCupones
+            sqlite.totalCupones,
+            sqlite.totalTerminales,
+            sqlite.totalGuias
         )
 
         val logs = AppLogger.obtenerLogs()

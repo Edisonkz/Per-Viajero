@@ -47,6 +47,38 @@
             android:id="@+id/drawer_sos"
             android:icon="@drawable/ic_notifications"
             android:title="Centro SOS y Emergencias" />
+
+        <!-- Herramientas exclusivas Administrador (B2B Agencia) -->
+        <item
+            android:id="@+id/drawer_admin_guias"
+            android:icon="@drawable/ic_person"
+            android:title="Gestión de Guías Oficiales"
+            android:visible="false" />
+        <item
+            android:id="@+id/drawer_admin_terminales"
+            android:icon="@drawable/ic_map_route"
+            android:title="Terminales y Horarios SUTRAN"
+            android:visible="false" />
+        <item
+            android:id="@+id/drawer_admin_empresa"
+            android:icon="@drawable/ic_logo_peruviajero_agency"
+            android:title="Datos Fiscales MINCETUR"
+            android:visible="false" />
+        <item
+            android:id="@+id/drawer_admin_alertas"
+            android:icon="@drawable/ic_check_circle"
+            android:title="Alertas &amp; Check-in Reservas"
+            android:visible="false" />
+        <item
+            android:id="@+id/drawer_admin_reportes"
+            android:icon="@drawable/ic_receipt"
+            android:title="Reportes Ejecutivos"
+            android:visible="false" />
+        <item
+            android:id="@+id/drawer_admin_cupones"
+            android:icon="@drawable/ic_star"
+            android:title="Gestor de Cupones Agencia"
+            android:visible="false" />
     </group>
 
     <group android:id="@+id/group_cuenta_sistema">

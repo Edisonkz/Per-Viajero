@@ -15,7 +15,7 @@ class PeruViajeroDbHelper(context: Context) :
 
     companion object {
         const val DB_NAME = "peruviajero.db"
-        const val DB_VERSION = 2
+        const val DB_VERSION = 3
 
         // Tabla 1: Presupuesto y Gastos del Viaje
         const val TABLE_GASTOS = "gastos_viaje"
@@ -64,6 +64,20 @@ class PeruViajeroDbHelper(context: Context) :
         const val COL_TELEFONO = "telefono"
         const val COL_PARENTESCO = "parentesco"
         const val COL_MENSAJE_SOS = "mensaje_sos"
+
+        // Tabla 7: Terminales y Horarios SUTRAN (v3)
+        const val TABLE_TERMINALES = "terminales_embarque"
+        const val COL_NOMBRE_TERMINAL = "nombre_terminal"
+        const val COL_CIUDAD = "ciudad"
+        const val COL_HORARIO = "horario"
+        const val COL_TIPO_MOVILIDAD = "tipo_movilidad"
+
+        // Tabla 8: Guías Turísticos Oficiales MINCETUR (v3)
+        const val TABLE_GUIAS = "guias_turisticos"
+        const val COL_NOMBRE_GUIA = "nombre"
+        const val COL_IDIOMAS = "idiomas"
+        const val COL_LICENCIA_MINCETUR = "licencia_mincetur"
+        const val COL_CALIFICACION = "calificacion"
     }
 
     override fun onConfigure(db: SQLiteDatabase) {
@@ -143,13 +157,89 @@ class PeruViajeroDbHelper(context: Context) :
         )
 
         crearTablaContactoSos(db)
+        crearTablasOperacionAgencia(db)
         poblarDatosIniciales(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) {
-            // Migración segura no destructiva v1 -> v2 (conserva todos los datos existentes)
+            // Migración segura no destructiva v1 -> v2
             crearTablaContactoSos(db)
+        }
+        if (oldVersion < 3) {
+            // Migración segura no destructiva v2 -> v3 (Terminales y Guías Oficiales)
+            crearTablasOperacionAgencia(db)
+        }
+    }
+
+    private fun crearTablasOperacionAgencia(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS $TABLE_TERMINALES (
+                $COL_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                $COL_NOMBRE_TERMINAL TEXT NOT NULL,
+                $COL_CIUDAD TEXT NOT NULL,
+                $COL_HORARIO TEXT NOT NULL,
+                $COL_TIPO_MOVILIDAD TEXT NOT NULL,
+                $COL_ACTIVO INTEGER NOT NULL DEFAULT 1
+            )
+            """.trimIndent()
+        )
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS $TABLE_GUIAS (
+                $COL_ID INTEGER PRIMARY KEY AUTOINCREMENT,
+                $COL_NOMBRE_GUIA TEXT NOT NULL,
+                $COL_IDIOMAS TEXT NOT NULL,
+                $COL_TELEFONO TEXT NOT NULL,
+                $COL_LICENCIA_MINCETUR TEXT NOT NULL DEFAULT 'MINCETUR-2026',
+                $COL_CALIFICACION REAL NOT NULL DEFAULT 4.9,
+                $COL_ACTIVO INTEGER NOT NULL DEFAULT 1
+            )
+            """.trimIndent()
+        )
+
+        // Semilla inicial solo si están vacías
+        db.rawQuery("SELECT COUNT(*) FROM $TABLE_TERMINALES", null).use { c ->
+            if (c.moveToFirst() && c.getInt(0) == 0) {
+                val terminalesSeed = listOf(
+                    arrayOf("Terminal Javier Prado (La Victoria)", "Lima", "06:00 AM", "Bus Crucero VIP 2D"),
+                    arrayOf("Terminal Terrestre Plaza Norte", "Lima", "07:30 AM", "Bus Turístico Panorámico"),
+                    arrayOf("Terminal Terrestre de Cusco (Wanchaq)", "Cusco", "05:30 AM", "Van Turística Sprinter"),
+                    arrayOf("Estación de Tren San Pedro", "Cusco", "08:00 AM", "Tren Turístico Expedition"),
+                    arrayOf("Terminal Terrestre de Arequipa", "Arequipa", "06:30 AM", "Minibús Turístico 4x4"),
+                    arrayOf("Recojo directo en Hotel (Centro Histórico)", "Cusco / Lima", "05:00 AM", "Transfer Privado SUV")
+                )
+                for (t in terminalesSeed) {
+                    db.insert(TABLE_TERMINALES, null, ContentValues().apply {
+                        put(COL_NOMBRE_TERMINAL, t[0])
+                        put(COL_CIUDAD, t[1])
+                        put(COL_HORARIO, t[2])
+                        put(COL_TIPO_MOVILIDAD, t[3])
+                        put(COL_ACTIVO, 1)
+                    })
+                }
+            }
+        }
+
+        db.rawQuery("SELECT COUNT(*) FROM $TABLE_GUIAS", null).use { c ->
+            if (c.moveToFirst() && c.getInt(0) == 0) {
+                val guiasSeed = listOf(
+                    arrayOf("Carlos Mendoza Quispe", "Español, Quechua, Inglés", "+51 984 112 233", "MINCETUR-CUS-1042", 4.9),
+                    arrayOf("María Elena Huamán", "Español, Francés, Inglés", "+51 951 667 788", "MINCETUR-AQP-0871", 4.8),
+                    arrayOf("Jorge Luis Chávez", "Español, Alemán, Inglés", "+51 943 221 100", "MINCETUR-LIM-2219", 4.9)
+                )
+                for (g in guiasSeed) {
+                    db.insert(TABLE_GUIAS, null, ContentValues().apply {
+                        put(COL_NOMBRE_GUIA, g[0] as String)
+                        put(COL_IDIOMAS, g[1] as String)
+                        put(COL_TELEFONO, g[2] as String)
+                        put(COL_LICENCIA_MINCETUR, g[3] as String)
+                        put(COL_CALIFICACION, g[4] as Double)
+                        put(COL_ACTIVO, 1)
+                    })
+                }
+            }
         }
     }
 

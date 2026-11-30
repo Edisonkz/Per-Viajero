@@ -5,10 +5,12 @@ import android.content.Context
 import pe.edu.utp.perviajero.data.model.ContactoEmergencia
 import pe.edu.utp.perviajero.data.model.CuponAgencia
 import pe.edu.utp.perviajero.data.model.GastoViaje
+import pe.edu.utp.perviajero.data.model.GuiaOficial
 import pe.edu.utp.perviajero.data.model.ItemEquipaje
 import pe.edu.utp.perviajero.data.model.NotaBitacora
 import pe.edu.utp.perviajero.data.model.SelloPasaporte
 import pe.edu.utp.perviajero.data.model.SqliteResumenDiagnostico
+import pe.edu.utp.perviajero.data.model.TerminalEmbarque
 
 /**
  * DAO centralizado sobre SQLiteDatabase (PeruViajeroDbHelper).
@@ -473,6 +475,135 @@ class ViajeroSqliteDao(
         )
     }
 
+    // ======================== 5C. TERMINALES Y GUÍAS OFICIALES (ADMIN B2B) ========================
+
+    fun listarTerminales(soloActivos: Boolean = false): List<TerminalEmbarque> {
+        val db = dbHelper.readableDatabase
+        val result = mutableListOf<TerminalEmbarque>()
+        val sel = if (soloActivos) "${PeruViajeroDbHelper.COL_ACTIVO} = 1" else null
+        db.query(
+            PeruViajeroDbHelper.TABLE_TERMINALES,
+            null,
+            sel,
+            null,
+            null,
+            null,
+            "${PeruViajeroDbHelper.COL_ID} DESC"
+        ).use { c ->
+            while (c.moveToNext()) {
+                result.add(
+                    TerminalEmbarque(
+                        id = c.getLong(c.getColumnIndexOrThrow(PeruViajeroDbHelper.COL_ID)),
+                        nombreTerminal = c.getString(c.getColumnIndexOrThrow(PeruViajeroDbHelper.COL_NOMBRE_TERMINAL)),
+                        ciudad = c.getString(c.getColumnIndexOrThrow(PeruViajeroDbHelper.COL_CIUDAD)),
+                        horario = c.getString(c.getColumnIndexOrThrow(PeruViajeroDbHelper.COL_HORARIO)),
+                        tipoMovilidad = c.getString(c.getColumnIndexOrThrow(PeruViajeroDbHelper.COL_TIPO_MOVILIDAD)),
+                        activo = c.getInt(c.getColumnIndexOrThrow(PeruViajeroDbHelper.COL_ACTIVO)) == 1
+                    )
+                )
+            }
+        }
+        return result
+    }
+
+    fun insertarTerminal(t: TerminalEmbarque): Long {
+        val cv = ContentValues().apply {
+            put(PeruViajeroDbHelper.COL_NOMBRE_TERMINAL, t.nombreTerminal.trim())
+            put(PeruViajeroDbHelper.COL_CIUDAD, t.ciudad.trim())
+            put(PeruViajeroDbHelper.COL_HORARIO, t.horario.trim())
+            put(PeruViajeroDbHelper.COL_TIPO_MOVILIDAD, t.tipoMovilidad.trim())
+            put(PeruViajeroDbHelper.COL_ACTIVO, if (t.activo) 1 else 0)
+        }
+        return dbHelper.writableDatabase.insert(PeruViajeroDbHelper.TABLE_TERMINALES, null, cv)
+    }
+
+    fun actualizarTerminal(t: TerminalEmbarque): Int {
+        val cv = ContentValues().apply {
+            put(PeruViajeroDbHelper.COL_NOMBRE_TERMINAL, t.nombreTerminal.trim())
+            put(PeruViajeroDbHelper.COL_CIUDAD, t.ciudad.trim())
+            put(PeruViajeroDbHelper.COL_HORARIO, t.horario.trim())
+            put(PeruViajeroDbHelper.COL_TIPO_MOVILIDAD, t.tipoMovilidad.trim())
+            put(PeruViajeroDbHelper.COL_ACTIVO, if (t.activo) 1 else 0)
+        }
+        return dbHelper.writableDatabase.update(
+            PeruViajeroDbHelper.TABLE_TERMINALES,
+            cv,
+            "${PeruViajeroDbHelper.COL_ID} = ?",
+            arrayOf(t.id.toString())
+        )
+    }
+
+    fun eliminarTerminal(id: Long): Int = dbHelper.writableDatabase.delete(
+        PeruViajeroDbHelper.TABLE_TERMINALES,
+        "${PeruViajeroDbHelper.COL_ID} = ?",
+        arrayOf(id.toString())
+    )
+
+    fun listarGuias(soloActivos: Boolean = false): List<GuiaOficial> {
+        val db = dbHelper.readableDatabase
+        val result = mutableListOf<GuiaOficial>()
+        val sel = if (soloActivos) "${PeruViajeroDbHelper.COL_ACTIVO} = 1" else null
+        db.query(
+            PeruViajeroDbHelper.TABLE_GUIAS,
+            null,
+            sel,
+            null,
+            null,
+            null,
+            "${PeruViajeroDbHelper.COL_ID} DESC"
+        ).use { c ->
+            while (c.moveToNext()) {
+                result.add(
+                    GuiaOficial(
+                        id = c.getLong(c.getColumnIndexOrThrow(PeruViajeroDbHelper.COL_ID)),
+                        nombre = c.getString(c.getColumnIndexOrThrow(PeruViajeroDbHelper.COL_NOMBRE_GUIA)),
+                        idiomas = c.getString(c.getColumnIndexOrThrow(PeruViajeroDbHelper.COL_IDIOMAS)),
+                        telefono = c.getString(c.getColumnIndexOrThrow(PeruViajeroDbHelper.COL_TELEFONO)),
+                        licenciaMincetur = c.getString(c.getColumnIndexOrThrow(PeruViajeroDbHelper.COL_LICENCIA_MINCETUR)),
+                        calificacion = c.getDouble(c.getColumnIndexOrThrow(PeruViajeroDbHelper.COL_CALIFICACION)),
+                        activo = c.getInt(c.getColumnIndexOrThrow(PeruViajeroDbHelper.COL_ACTIVO)) == 1
+                    )
+                )
+            }
+        }
+        return result
+    }
+
+    fun insertarGuia(g: GuiaOficial): Long {
+        val cv = ContentValues().apply {
+            put(PeruViajeroDbHelper.COL_NOMBRE_GUIA, g.nombre.trim())
+            put(PeruViajeroDbHelper.COL_IDIOMAS, g.idiomas.trim())
+            put(PeruViajeroDbHelper.COL_TELEFONO, g.telefono.trim())
+            put(PeruViajeroDbHelper.COL_LICENCIA_MINCETUR, g.licenciaMincetur.trim())
+            put(PeruViajeroDbHelper.COL_CALIFICACION, g.calificacion.coerceIn(1.0, 5.0))
+            put(PeruViajeroDbHelper.COL_ACTIVO, if (g.activo) 1 else 0)
+        }
+        return dbHelper.writableDatabase.insert(PeruViajeroDbHelper.TABLE_GUIAS, null, cv)
+    }
+
+    fun actualizarGuia(g: GuiaOficial): Int {
+        val cv = ContentValues().apply {
+            put(PeruViajeroDbHelper.COL_NOMBRE_GUIA, g.nombre.trim())
+            put(PeruViajeroDbHelper.COL_IDIOMAS, g.idiomas.trim())
+            put(PeruViajeroDbHelper.COL_TELEFONO, g.telefono.trim())
+            put(PeruViajeroDbHelper.COL_LICENCIA_MINCETUR, g.licenciaMincetur.trim())
+            put(PeruViajeroDbHelper.COL_CALIFICACION, g.calificacion.coerceIn(1.0, 5.0))
+            put(PeruViajeroDbHelper.COL_ACTIVO, if (g.activo) 1 else 0)
+        }
+        return dbHelper.writableDatabase.update(
+            PeruViajeroDbHelper.TABLE_GUIAS,
+            cv,
+            "${PeruViajeroDbHelper.COL_ID} = ?",
+            arrayOf(g.id.toString())
+        )
+    }
+
+    fun eliminarGuia(id: Long): Int = dbHelper.writableDatabase.delete(
+        PeruViajeroDbHelper.TABLE_GUIAS,
+        "${PeruViajeroDbHelper.COL_ID} = ?",
+        arrayOf(id.toString())
+    )
+
     // ======================== 6. DIAGNÓSTICO SQLITE ========================
 
     fun obtenerResumenDiagnostico(): SqliteResumenDiagnostico {
@@ -496,7 +627,9 @@ class ViajeroSqliteDao(
             totalBitacora = count(PeruViajeroDbHelper.TABLE_BITACORA),
             totalSellos = count(PeruViajeroDbHelper.TABLE_PASAPORTE),
             sellosDesbloqueados = count(PeruViajeroDbHelper.TABLE_PASAPORTE, "${PeruViajeroDbHelper.COL_DESBLOQUEADO} = 1"),
-            totalCupones = count(PeruViajeroDbHelper.TABLE_CUPONES)
+            totalCupones = count(PeruViajeroDbHelper.TABLE_CUPONES),
+            totalTerminales = count(PeruViajeroDbHelper.TABLE_TERMINALES),
+            totalGuias = count(PeruViajeroDbHelper.TABLE_GUIAS)
         )
     }
 }

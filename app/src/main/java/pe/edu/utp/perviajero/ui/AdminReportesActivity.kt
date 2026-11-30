@@ -38,7 +38,7 @@ class AdminReportesActivity : AppCompatActivity() {
     private lateinit var tvIngresos: TextView
     private lateinit var tvPasajeros: TextView
     private lateinit var layoutBarras: LinearLayout
-    private lateinit var tvEstados: TextView
+    private lateinit var layoutEstadosVisual: LinearLayout
     private lateinit var spDestino: Spinner
     private lateinit var btnImprimirSutran: MaterialButton
     private lateinit var btnExportarCsv: MaterialButton
@@ -59,7 +59,7 @@ class AdminReportesActivity : AppCompatActivity() {
         tvIngresos = findViewById(R.id.tvRepIngresosTotales)
         tvPasajeros = findViewById(R.id.tvRepTotalPasajeros)
         layoutBarras = findViewById(R.id.layoutBarrasIngresos)
-        tvEstados = findViewById(R.id.tvRepEstadosResumen)
+        layoutEstadosVisual = findViewById(R.id.layoutEstadosVisual)
         spDestino = findViewById(R.id.spRepDestinoManifiesto)
         btnImprimirSutran = findViewById(R.id.btnRepImprimirSutranPdf)
         btnExportarCsv = findViewById(R.id.btnRepExportarCsv)
@@ -121,9 +121,50 @@ class AdminReportesActivity : AppCompatActivity() {
 
         val estados = AdminAnalyticsCalculator.conteoPorEstado(todasReservas)
         val total = todasReservas.size.coerceAtLeast(1)
-        tvEstados.text = estados.entries.joinToString("\n") { (st, count) ->
+        val density = resources.displayMetrics.density
+        layoutEstadosVisual.removeAllViews()
+        for ((st, count) in estados) {
             val pct = (count * 100) / total
-            "• $st: $count reserva(s) ($pct%)"
+            val colorRes = when (st.lowercase(Locale.US)) {
+                "confirmada" -> R.color.colorStar
+                "en ruta" -> R.color.colorPrimary
+                "completada" -> R.color.colorAdminPrimary
+                else -> R.color.colorAccent
+            }
+            val colorInt = ContextCompat.getColor(this, colorRes)
+            val rowHeader = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+            }
+            val tvLabel = TextView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                text = st
+                textSize = 13f
+                setTypeface(null, android.graphics.Typeface.BOLD)
+                setTextColor(ContextCompat.getColor(this@AdminReportesActivity, R.color.colorTextPrimary))
+            }
+            val tvCount = TextView(this).apply {
+                text = "$count reserva(s) • $pct%"
+                textSize = 12f
+                setTypeface(null, android.graphics.Typeface.BOLD)
+                setTextColor(colorInt)
+            }
+            rowHeader.addView(tvLabel)
+            rowHeader.addView(tvCount)
+
+            val bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    (9 * density).toInt()
+                ).apply {
+                    topMargin = (4 * density).toInt()
+                    bottomMargin = (10 * density).toInt()
+                }
+                max = 100
+                progress = pct.coerceAtLeast(if (count > 0) 6 else 0)
+                progressTintList = android.content.res.ColorStateList.valueOf(colorInt)
+            }
+            layoutEstadosVisual.addView(rowHeader)
+            layoutEstadosVisual.addView(bar)
         }
 
         destinosSpinner = listOf("Todos los Destinos") + todasReservas.map { it.destinoNombre }.distinct().sorted()

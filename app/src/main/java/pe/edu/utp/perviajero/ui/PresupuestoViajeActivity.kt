@@ -56,7 +56,7 @@ class PresupuestoViajeActivity : AppCompatActivity() {
     private lateinit var btnEditarMeta: MaterialButton
     private lateinit var btnExportarCsv: MaterialButton
     private lateinit var btnCompartirCsv: MaterialButton
-    private lateinit var tvDesglose: TextView
+    private lateinit var layoutDesgloseVisual: LinearLayout
     private lateinit var chipGroup: ChipGroup
     private lateinit var tvVacio: TextView
     private lateinit var rvGastos: RecyclerView
@@ -82,7 +82,7 @@ class PresupuestoViajeActivity : AppCompatActivity() {
         btnEditarMeta = findViewById(R.id.btnEditarMetaPresupuesto)
         btnExportarCsv = findViewById(R.id.btnExportarGastosCsv)
         btnCompartirCsv = findViewById(R.id.btnCompartirGastosCsv)
-        tvDesglose = findViewById(R.id.tvDesgloseCategorias)
+        layoutDesgloseVisual = findViewById(R.id.layoutDesgloseCategoriasVisual)
         chipGroup = findViewById(R.id.chipGroupGastosCat)
         tvVacio = findViewById(R.id.tvGastosVacio)
         rvGastos = findViewById(R.id.rvGastosViaje)
@@ -237,12 +237,48 @@ class PresupuestoViajeActivity : AppCompatActivity() {
             }
         )
 
-        tvDesglose.text = if (totalesPorCat.isEmpty() || total <= 0.0) {
-            "Sin registros aún en SQLite."
+        layoutDesgloseVisual.removeAllViews()
+        if (totalesPorCat.isEmpty() || total <= 0.0) {
+            layoutDesgloseVisual.addView(TextView(this).apply {
+                text = "Sin registros aún en SQLite."
+                textSize = 13f
+            })
         } else {
-            totalesPorCat.entries.joinToString("\n") { (cat, sum) ->
-                val pct = ((sum / total) * 100).toInt()
-                String.format(Locale.US, "• %s: S/ %.2f (%d%%)", cat, sum, pct)
+            val density = resources.displayMetrics.density
+            val palette = listOf(R.color.colorPrimary, R.color.colorAdminPrimary, R.color.colorStar, R.color.colorAccent)
+            totalesPorCat.entries.forEachIndexed { idx, (cat, sum) ->
+                val pct = ((sum / total) * 100).toInt().coerceIn(0, 100)
+                val barColor = ContextCompat.getColor(this, palette[idx % palette.size])
+                val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                val tvCat = TextView(this).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                    text = cat
+                    textSize = 13f
+                    setTypeface(null, android.graphics.Typeface.BOLD)
+                    setTextColor(ContextCompat.getColor(this@PresupuestoViajeActivity, R.color.colorTextPrimary))
+                }
+                val tvVal = TextView(this).apply {
+                    text = String.format(Locale.US, "S/ %.2f (%d%%)", sum, pct)
+                    textSize = 12f
+                    setTypeface(null, android.graphics.Typeface.BOLD)
+                    setTextColor(barColor)
+                }
+                row.addView(tvCat)
+                row.addView(tvVal)
+                val bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        (9 * density).toInt()
+                    ).apply {
+                        topMargin = (3 * density).toInt()
+                        bottomMargin = (10 * density).toInt()
+                    }
+                    max = 100
+                    progress = pct.coerceAtLeast(4)
+                    progressTintList = ColorStateList.valueOf(barColor)
+                }
+                layoutDesgloseVisual.addView(row)
+                layoutDesgloseVisual.addView(bar)
             }
         }
 

@@ -15,7 +15,7 @@
 | **Aplicación** | **PerúViajero** (Android Nativo — Kotlin + Material Design 3) |
 | **Integrantes** | • Kevin Salazar de Jesús<br>• Edison Edgar Sivipaucar Quispe<br>• Gerson Osmar Machuca Abanto |
 | **Arquitectura** | Capas desacopladas (`ui/` → `data/repository/` → `services/` + `network/`) con `ServiceLocator` |
-| **Compilación** | Debug + Release optimizado con **R8**, `lintVitalRelease`, **SQLite (`peruviajero.db` v2 — 6 tablas)** y **40 pruebas unitarias JVM** |
+| **Compilación** | Debug + Release optimizado con **R8**, `lintVitalRelease`, **SQLite (`peruviajero.db` v3 — 8 tablas)** y **40 pruebas unitarias JVM** |
 
 ---
 

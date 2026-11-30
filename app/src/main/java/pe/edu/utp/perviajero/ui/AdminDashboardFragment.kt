@@ -119,6 +119,15 @@ class AdminDashboardFragment : Fragment() {
         view.findViewById<MaterialButton>(R.id.btnAdminGestorCupones).setOnClickListener {
             startActivity(android.content.Intent(requireContext(), AdminCuponesActivity::class.java))
         }
+        view.findViewById<MaterialButton>(R.id.btnAdminGuias).setOnClickListener {
+            startActivity(android.content.Intent(requireContext(), AdminGuiasActivity::class.java))
+        }
+        view.findViewById<MaterialButton>(R.id.btnAdminTerminales).setOnClickListener {
+            startActivity(android.content.Intent(requireContext(), AdminTerminalesActivity::class.java))
+        }
+        view.findViewById<MaterialButton>(R.id.btnAdminEmpresa).setOnClickListener {
+            startActivity(android.content.Intent(requireContext(), AdminEmpresaActivity::class.java))
+        }
 
         configurarFiltros()
         cargarDatosDashboard()

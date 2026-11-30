@@ -171,6 +171,22 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".ui.AdminGuiasActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".ui.AdminTerminalesActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".ui.AdminEmpresaActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".ui.MapaExploradorActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />
@@ -182,6 +198,16 @@
 
         <activity
             android:name=".ui.UtilidadesViajeroActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".ui.PerfilActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".ui.AyudaFaqActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />
 

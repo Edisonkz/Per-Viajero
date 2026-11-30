@@ -30,7 +30,7 @@ class UtilidadesViajeroActivity : AppCompatActivity() {
     private lateinit var etMontoSoles: EditText
     private lateinit var tvUsd: TextView
     private lateinit var tvEur: TextView
-    private lateinit var tvAltitudes: TextView
+    private lateinit var layoutAltitudesVisual: LinearLayout
     private lateinit var btnCargarKitSierra: MaterialButton
     private lateinit var layoutQuechua: LinearLayout
 
@@ -47,7 +47,7 @@ class UtilidadesViajeroActivity : AppCompatActivity() {
         etMontoSoles = findViewById(R.id.etUtilMontoSoles)
         tvUsd = findViewById(R.id.tvUtilUsd)
         tvEur = findViewById(R.id.tvUtilEur)
-        tvAltitudes = findViewById(R.id.tvUtilAltitudes)
+        layoutAltitudesVisual = findViewById(R.id.layoutUtilAltitudesVisual)
         btnCargarKitSierra = findViewById(R.id.btnUtilCargarKitSierra)
         layoutQuechua = findViewById(R.id.layoutFrasesQuechua)
 
@@ -60,8 +60,64 @@ class UtilidadesViajeroActivity : AppCompatActivity() {
         })
         actualizarConversion()
 
-        tvAltitudes.text = ViajeroUtilitiesCalculator.catalogoAltitudes().joinToString("\n\n") { info ->
-            "• ${info.ciudad} (${info.altitudMetros} m) — Riesgo ${info.riesgoSoroche}\n  ${info.consejo}"
+        val densityAlt = resources.displayMetrics.density
+        layoutAltitudesVisual.removeAllViews()
+        for (info in ViajeroUtilitiesCalculator.catalogoAltitudes()) {
+            val riskColor = ContextCompat.getColor(
+                this,
+                when (info.riesgoSoroche) {
+                    "Alto" -> R.color.colorAccent
+                    "Moderado" -> R.color.colorStar
+                    else -> R.color.colorPrimary
+                }
+            )
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setBackgroundResource(R.drawable.bg_pill_soft)
+                setPadding((12 * densityAlt).toInt(), (10 * densityAlt).toInt(), (12 * densityAlt).toInt(), (10 * densityAlt).toInt())
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = (8 * densityAlt).toInt() }
+            }
+            val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            val tvCity = TextView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                text = "${info.ciudad} (${info.altitudMetros} m)"
+                textSize = 13f
+                setTypeface(null, android.graphics.Typeface.BOLD)
+                setTextColor(ContextCompat.getColor(this@UtilidadesViajeroActivity, R.color.colorTextPrimary))
+            }
+            val tvRisk = TextView(this).apply {
+                text = "Riesgo ${info.riesgoSoroche}"
+                textSize = 11f
+                setTypeface(null, android.graphics.Typeface.BOLD)
+                setTextColor(riskColor)
+            }
+            header.addView(tvCity)
+            header.addView(tvRisk)
+
+            val meter = android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    (7 * densityAlt).toInt()
+                ).apply {
+                    topMargin = (5 * densityAlt).toInt()
+                    bottomMargin = (4 * densityAlt).toInt()
+                }
+                max = 4500
+                progress = info.altitudMetros.coerceIn(0, 4500)
+                progressTintList = android.content.res.ColorStateList.valueOf(riskColor)
+            }
+            val tvTip = TextView(this).apply {
+                text = info.consejo
+                textSize = 11.5f
+                setTextColor(ContextCompat.getColor(this@UtilidadesViajeroActivity, R.color.colorTextSecondary))
+            }
+            card.addView(header)
+            card.addView(meter)
+            card.addView(tvTip)
+            layoutAltitudesVisual.addView(card)
         }
 
         btnCargarKitSierra.setOnClickListener {

@@ -93,6 +93,8 @@ class AjustesFragment : Fragment() {
         tvPerfilEmail = view.findViewById(R.id.tvPerfilEmail)
         tvPerfilRol = view.findViewById(R.id.tvPerfilRol)
         btnMiItinerario = view.findViewById(R.id.btnMiItinerario)
+        val btnVerPerfil = view.findViewById<MaterialButton>(R.id.btnVerPerfil)
+        val btnVerFaq = view.findViewById<MaterialButton>(R.id.btnVerFaq)
         btnVerOnboarding = view.findViewById(R.id.btnVerOnboarding)
         btnCambiarRol = view.findViewById(R.id.btnCambiarRol)
         btnLoginLogout = view.findViewById(R.id.btnLoginLogout)
@@ -106,6 +108,14 @@ class AjustesFragment : Fragment() {
 
         btnMiItinerario.setOnClickListener {
             startActivity(Intent(requireContext(), ItinerarioActivity::class.java))
+        }
+
+        btnVerPerfil.setOnClickListener {
+            startActivity(Intent(requireContext(), PerfilActivity::class.java))
+        }
+
+        btnVerFaq.setOnClickListener {
+            startActivity(Intent(requireContext(), AyudaFaqActivity::class.java))
         }
 
         btnVerOnboarding.setOnClickListener {

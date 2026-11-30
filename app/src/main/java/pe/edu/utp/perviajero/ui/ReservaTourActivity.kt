@@ -121,6 +121,17 @@ class ReservaTourActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_reserva_tour)
 
+        val sessionRepo = ServiceLocator.getSessionRepository(this)
+        if (sessionRepo.isLoggedIn() && sessionRepo.getRolActual() == pe.edu.utp.perviajero.data.model.RolUsuario.ADMIN) {
+            MaterialAlertDialogBuilder(this)
+                .setTitle("Acceso Restringido para Administradores")
+                .setMessage("La cotización y reserva de tours es una funcionalidad exclusiva para Turistas (Clientes).\n\nComo Administrador, supervisa y administra las reservas de los clientes desde tu Panel Ejecutivo.")
+                .setPositiveButton("Entendido") { _, _ -> finish() }
+                .setCancelable(false)
+                .show()
+            return
+        }
+
         destino = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             intent.getSerializableExtra(EXTRA_DESTINO, Destino::class.java)
         } else {
@@ -212,14 +223,21 @@ class ReservaTourActivity : AppCompatActivity() {
     }
 
     private fun configurarSpinnersTerminalYHorario() {
-        val terminales = arrayOf(
-            "Terminal Javier Prado (La Victoria, Lima)",
-            "Terminal Terrestre Plaza Norte (Independencia, Lima)",
-            "Estación de Tren San Pedro (Cusco)",
-            "Terminal Terrestre de Cusco (Wanchaq)",
-            "Terminal Terrestre de Arequipa (Jacobo Hunter)",
-            "Recojo directo en Hotel (Centro Histórico)"
-        )
+        val terminalesSqlite = ServiceLocator.getSqliteDao(this)
+            .listarTerminales(soloActivos = true)
+            .map { "${it.nombreTerminal} (${it.ciudad})" }
+        val terminales = if (terminalesSqlite.isNotEmpty()) {
+            terminalesSqlite.toTypedArray()
+        } else {
+            arrayOf(
+                "Terminal Javier Prado (La Victoria, Lima)",
+                "Terminal Terrestre Plaza Norte (Independencia, Lima)",
+                "Estación de Tren San Pedro (Cusco)",
+                "Terminal Terrestre de Cusco (Wanchaq)",
+                "Terminal Terrestre de Arequipa (Jacobo Hunter)",
+                "Recojo directo en Hotel (Centro Histórico)"
+            )
+        }
         val adapterTerminal = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, terminales)
         spTerminalEmbarque.adapter = adapterTerminal
 
@@ -508,24 +526,31 @@ class ReservaTourActivity : AppCompatActivity() {
             .setTitle("Manifiesto Oficial de Pasajeros")
             .setView(scrollView)
             .setPositiveButton("Guardar Datos") { dialog, _ ->
-                listaManifiesto.clear()
+                val nuevosPasajeros = mutableListOf<Pasajero>()
                 for (i in 0 until cantidadPasajeros) {
                     val nom = inputsNombres[i].text.toString().trim()
                     val dni = inputsDni[i].text.toString().trim()
                     val edadStr = inputsEdad[i].text.toString().trim()
                     val edad = edadStr.toIntOrNull() ?: 25
 
-                    listaManifiesto.add(
+                    if (dni.length < 8) {
+                        Toast.makeText(this, "El DNI del pasajero #${i + 1} debe tener al menos 8 dígitos", Toast.LENGTH_SHORT).show()
+                        return@setPositiveButton
+                    }
+
+                    nuevosPasajeros.add(
                         Pasajero(
                             nombresApellidos = if (nom.isNotEmpty()) nom else "Pasajero ${i + 1}",
                             tipoDocumento = "DNI",
-                            numeroDocumento = if (dni.isNotEmpty()) dni else "0000000${i + 1}",
+                            numeroDocumento = dni,
                             edad = edad
                         )
                     )
                 }
+                listaManifiesto.clear()
+                listaManifiesto.addAll(nuevosPasajeros)
                 btnRegistrarPasajeros.text = "📝 Manifiesto: ${listaManifiesto.size} pasajero(s) registrado(s)"
-                Toast.makeText(this, "Datos de los pasajeros guardados", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Datos de los pasajeros guardados correctamente", Toast.LENGTH_SHORT).show()
                 dialog.dismiss()
             }
             .setNegativeButton("Cancelar", null)
