@@ -40,6 +40,7 @@ import pe.edu.utp.perviajero.data.model.RolUsuario
 import pe.edu.utp.perviajero.di.ServiceLocator
 import pe.edu.utp.perviajero.ui.AdminCatalogoFragment
 import pe.edu.utp.perviajero.ui.AdminDashboardFragment
+import pe.edu.utp.perviajero.ui.AdminInicioDashboardFragment
 import pe.edu.utp.perviajero.ui.AdminGuiasActivity
 import pe.edu.utp.perviajero.ui.AdminTerminalesActivity
 import pe.edu.utp.perviajero.ui.AdminEmpresaActivity
@@ -101,6 +102,7 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
     private lateinit var tvNavFavoritos: TextView
 
     private var currentTab: MainTab = MainTab.EXPLORAR
+    private var lastAdminMode: Boolean? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val sessionRepo = ServiceLocator.getSessionRepository(this)
@@ -288,8 +290,13 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
 
         when (tab) {
             MainTab.EXPLORAR -> {
-                toolbar.title = getString(R.string.app_name)
-                cambiarFragment(DestinosFragment())
+                if (esModoAdmin()) {
+                    toolbar.title = "Dashboard Ejecutivo"
+                    cambiarFragment(AdminInicioDashboardFragment())
+                } else {
+                    toolbar.title = getString(R.string.app_name)
+                    cambiarFragment(DestinosFragment())
+                }
             }
             MainTab.COMUNIDAD -> {
                 toolbar.title = "Comunidad"
@@ -297,7 +304,7 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
             }
             MainTab.RESERVAS -> {
                 if (esModoAdmin()) {
-                    toolbar.title = "Panel de Agencia"
+                    toolbar.title = "Reservas por Horario y Terminal"
                     cambiarFragment(AdminDashboardFragment())
                 } else {
                     toolbar.title = "Mis Reservas"
@@ -314,8 +321,13 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
                 }
             }
             MainTab.FAVORITOS -> {
-                toolbar.title = "Mis Favoritos"
-                cambiarFragment(FavoritosFragment())
+                if (esModoAdmin()) {
+                    toolbar.title = "Mi Perfil y Configuración"
+                    cambiarFragment(AjustesFragment())
+                } else {
+                    toolbar.title = "Mis Favoritos"
+                    cambiarFragment(FavoritosFragment())
+                }
             }
             MainTab.PERFIL -> {
                 toolbar.title = "Mi Perfil y Permisos"
@@ -426,6 +438,8 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
         menu.findItem(R.id.drawer_sos)?.isVisible = !isAdmin
 
         // Mostrar herramientas B2B exclusivas del Administrador
+        menu.findItem(R.id.drawer_admin_inicio)?.isVisible = isAdmin
+        menu.findItem(R.id.drawer_admin_reservas)?.isVisible = isAdmin
         menu.findItem(R.id.drawer_admin_guias)?.isVisible = isAdmin
         menu.findItem(R.id.drawer_admin_terminales)?.isVisible = isAdmin
         menu.findItem(R.id.drawer_admin_empresa)?.isVisible = isAdmin
@@ -459,6 +473,8 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
             R.id.drawer_comparador -> startActivity(Intent(this, pe.edu.utp.perviajero.ui.ComparadorDestinosActivity::class.java))
             R.id.drawer_utilidades -> startActivity(Intent(this, pe.edu.utp.perviajero.ui.UtilidadesViajeroActivity::class.java))
             R.id.drawer_sos -> startActivity(Intent(this, pe.edu.utp.perviajero.ui.SosEmergenciaActivity::class.java))
+            R.id.drawer_admin_inicio -> seleccionarTab(MainTab.EXPLORAR)
+            R.id.drawer_admin_reservas -> seleccionarTab(MainTab.RESERVAS)
             R.id.drawer_admin_guias -> startActivity(Intent(this, AdminGuiasActivity::class.java))
             R.id.drawer_admin_terminales -> startActivity(Intent(this, AdminTerminalesActivity::class.java))
             R.id.drawer_admin_empresa -> startActivity(Intent(this, AdminEmpresaActivity::class.java))
@@ -557,23 +573,39 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
     fun actualizarNavegacionPorRol() {
         actualizarDrawerHeaderYMenu()
         val isAdmin = esModoAdmin()
+        val roleChanged = lastAdminMode != null && lastAdminMode != isAdmin
+        lastAdminMode = isAdmin
+
         if (isAdmin) {
-            tvNavReservas.text = "Agencia"
-            ivNavCenterReservas.setImageResource(R.drawable.ic_dashboard)
+            tvNavExplorar.text = "Inicio"
+            ivNavExplorar.setImageResource(R.drawable.ic_dashboard)
+            tvNavReservas.text = "Reservas"
+            ivNavCenterReservas.setImageResource(R.drawable.ic_receipt)
             tvNavItinerario.text = "Catálogo"
             ivNavItinerario.setImageResource(R.drawable.ic_explore_mountain)
+            tvNavFavoritos.text = "Perfil"
+            ivNavFavoritos.setImageResource(R.drawable.ic_person)
         } else {
+            tvNavExplorar.text = "Explorar"
+            ivNavExplorar.setImageResource(R.drawable.ic_explore_mountain)
             tvNavReservas.text = "Mis Reservas"
             ivNavCenterReservas.setImageResource(R.drawable.ic_receipt)
             tvNavItinerario.text = "Itinerario"
             ivNavItinerario.setImageResource(R.drawable.ic_calendar)
+            tvNavFavoritos.text = "Favoritos"
+            ivNavFavoritos.setImageResource(R.drawable.ic_favoritos_border)
+        }
+
+        if (roleChanged) {
+            seleccionarTab(MainTab.EXPLORAR)
+            return
         }
 
         actualizarEstilosBarraInferior(currentTab)
 
         if (currentTab == MainTab.RESERVAS) {
             if (isAdmin) {
-                toolbar.title = "Panel de Agencia"
+                toolbar.title = "Reservas por Horario y Terminal"
                 cambiarFragment(AdminDashboardFragment())
             } else {
                 toolbar.title = "Mis Reservas"

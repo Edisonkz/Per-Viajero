@@ -60,12 +60,19 @@ class AdminDashboardFragment : Fragment() {
     private lateinit var etBuscarReserva: EditText
     private lateinit var cardFiltroDestino: View
     private lateinit var tvFiltroDestino: TextView
+    private lateinit var cardFiltroTerminal: View
+    private lateinit var tvFiltroTerminal: TextView
+    private lateinit var cardFiltroHorario: View
+    private lateinit var tvFiltroHorario: TextView
+    private lateinit var tvResumenFiltro: TextView
     private lateinit var chipGroupEstado: ChipGroup
     private lateinit var rvAdminReservas: RecyclerView
     private lateinit var adapter: ReservaAdapter
 
     private var todasReservas: List<Reserva> = emptyList()
     private var destinoFiltro: String = "Todos"
+    private var terminalFiltro: String = "Todos"
+    private var horarioFiltro: String = "Todos"
     private var estadoFiltro: String = "Todas"
 
     override fun onCreateView(
@@ -92,6 +99,11 @@ class AdminDashboardFragment : Fragment() {
         etBuscarReserva = view.findViewById(R.id.etBuscarReservaAdmin)
         cardFiltroDestino = view.findViewById(R.id.cardFiltroDestinoAdmin)
         tvFiltroDestino = view.findViewById(R.id.tvFiltroDestinoAdmin)
+        cardFiltroTerminal = view.findViewById(R.id.cardFiltroTerminalAdmin)
+        tvFiltroTerminal = view.findViewById(R.id.tvFiltroTerminalAdmin)
+        cardFiltroHorario = view.findViewById(R.id.cardFiltroHorarioAdmin)
+        tvFiltroHorario = view.findViewById(R.id.tvFiltroHorarioAdmin)
+        tvResumenFiltro = view.findViewById(R.id.tvResumenFiltroReservasAdmin)
         chipGroupEstado = view.findViewById(R.id.chipGroupEstadoAdmin)
         rvAdminReservas = view.findViewById(R.id.rvAdminReservas)
 
@@ -179,6 +191,44 @@ class AdminDashboardFragment : Fragment() {
                 .show()
         }
 
+        cardFiltroTerminal.setOnClickListener {
+            val terminales = listOf("Todos") + todasReservas
+                .map { it.terminalEmbarque.trim() }
+                .filter { it.isNotBlank() }
+                .distinct()
+                .sorted()
+            val checked = terminales.indexOfFirst { it.equals(terminalFiltro, ignoreCase = true) }.coerceAtLeast(0)
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Filtrar por Terminal de Embarque")
+                .setSingleChoiceItems(terminales.toTypedArray(), checked) { dialog, which ->
+                    terminalFiltro = terminales[which]
+                    tvFiltroTerminal.text = if (terminalFiltro == "Todos") "Terminal: Todos ▾" else "$terminalFiltro ▾"
+                    aplicarFiltroReservas()
+                    dialog.dismiss()
+                }
+                .setNegativeButton("Cancelar", null)
+                .show()
+        }
+
+        cardFiltroHorario.setOnClickListener {
+            val horarios = listOf("Todos") + todasReservas
+                .map { it.horarioSalida.trim() }
+                .filter { it.isNotBlank() }
+                .distinct()
+                .sorted()
+            val checked = horarios.indexOfFirst { it.equals(horarioFiltro, ignoreCase = true) }.coerceAtLeast(0)
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Filtrar por Horario de Salida")
+                .setSingleChoiceItems(horarios.toTypedArray(), checked) { dialog, which ->
+                    horarioFiltro = horarios[which]
+                    tvFiltroHorario.text = if (horarioFiltro == "Todos") "Horario: Todos ▾" else "$horarioFiltro ▾"
+                    aplicarFiltroReservas()
+                    dialog.dismiss()
+                }
+                .setNegativeButton("Cancelar", null)
+                .show()
+        }
+
         etBuscarReserva.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
@@ -233,7 +283,18 @@ class AdminDashboardFragment : Fragment() {
             reservas = todasReservas,
             destinoFiltro = destinoFiltro,
             estadoFiltro = estadoFiltro,
-            query = etBuscarReserva.text?.toString().orEmpty()
+            query = etBuscarReserva.text?.toString().orEmpty(),
+            terminalFiltro = terminalFiltro,
+            horarioFiltro = horarioFiltro
+        )
+        val pax = filtradas.sumOf { it.cantidadPersonas }
+        val monto = filtradas.sumOf { it.costoTotal }
+        tvResumenFiltro.text = String.format(
+            Locale.US,
+            "Mostrando %d reserva(s) • %d pasajero(s) • S/ %.2f",
+            filtradas.size,
+            pax,
+            monto
         )
         adapter.actualizarLista(filtradas)
     }

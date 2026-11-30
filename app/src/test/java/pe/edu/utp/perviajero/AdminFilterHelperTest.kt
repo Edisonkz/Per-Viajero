@@ -23,6 +23,14 @@ class AdminFilterHelperTest {
     }
 
     @Test
+    fun filtrarReservas_byTerminalAndSchedule_worksAccurately() {
+        assertEquals(2, AdminFilterHelper.filtrarReservas(reservas, terminalFiltro = "Wanchaq").size)
+        assertEquals(1, AdminFilterHelper.filtrarReservas(reservas, terminalFiltro = "Ica", horarioFiltro = "09:00").size)
+        assertEquals(0, AdminFilterHelper.filtrarReservas(reservas, terminalFiltro = "Wanchaq", horarioFiltro = "09:00").size)
+        assertEquals("PV-2", AdminFilterHelper.filtrarReservas(reservas, query = "09:00").first().codigoReserva)
+    }
+
+    @Test
     fun combinarCatalogo_mergesCustomDestinationsAndRespectsHidden() {
         val remotos = listOf(
             Destino("1", "Machu Picchu", "Cusco", "Arqueología", "Desc", 4.9, ""),

@@ -50,6 +50,16 @@
 
         <!-- Herramientas exclusivas Administrador (B2B Agencia) -->
         <item
+            android:id="@+id/drawer_admin_inicio"
+            android:icon="@drawable/ic_dashboard"
+            android:title="Inicio (Dashboard Ejecutivo)"
+            android:visible="false" />
+        <item
+            android:id="@+id/drawer_admin_reservas"
+            android:icon="@drawable/ic_receipt"
+            android:title="Reservas por Horario y Terminal"
+            android:visible="false" />
+        <item
             android:id="@+id/drawer_admin_guias"
             android:icon="@drawable/ic_person"
             android:title="Gestión de Guías Oficiales"

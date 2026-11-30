@@ -433,6 +433,81 @@
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 
+    <!-- Filtros adicionales de Operación: Terminal de Embarque + Horario de Salida -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="14dp"
+        android:layout_marginBottom="6dp"
+        android:orientation="horizontal">
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardFiltroTerminalAdmin"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1.15"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/colorCardBackground"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="1dp"
+            app:strokeColor="@color/colorAdminPrimary"
+            app:strokeWidth="1dp">
+
+            <TextView
+                android:id="@+id/tvFiltroTerminalAdmin"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:maxLines="1"
+                android:paddingHorizontal="10dp"
+                android:text="Terminal: Todos ▾"
+                android:textColor="@color/colorAdminPrimary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardFiltroHorarioAdmin"
+            android:layout_width="0dp"
+            android:layout_height="36dp"
+            android:layout_weight="0.85"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="@color/colorCardBackground"
+            app:cardCornerRadius="18dp"
+            app:cardElevation="1dp"
+            app:strokeColor="@color/colorAdminPrimary"
+            app:strokeWidth="1dp">
+
+            <TextView
+                android:id="@+id/tvFiltroHorarioAdmin"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:maxLines="1"
+                android:paddingHorizontal="10dp"
+                android:text="Horario: Todos ▾"
+                android:textColor="@color/colorAdminPrimary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tvResumenFiltroReservasAdmin"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="16dp"
+        android:paddingBottom="4dp"
+        android:textColor="?android:attr/textColorSecondary"
+        android:textSize="11.5sp"
+        android:textStyle="bold"
+        tools:text="Mostrando 3 reservas • 7 pasajeros • S/ 1,140.00" />
+
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
