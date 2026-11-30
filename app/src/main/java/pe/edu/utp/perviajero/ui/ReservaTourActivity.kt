@@ -96,8 +96,13 @@ class ReservaTourActivity : AppCompatActivity() {
     private lateinit var rgMovilidad: RadioGroup
     private lateinit var rgHotel: RadioGroup
     private lateinit var rgGuia: RadioGroup
+    private lateinit var etCodigoCupon: EditText
+    private lateinit var btnAplicarCupon: MaterialButton
+    private lateinit var tvEstadoCupon: TextView
     private lateinit var tvCostoTotal: TextView
     private lateinit var btnConfirmarReserva: MaterialButton
+
+    private var cuponAplicado: pe.edu.utp.perviajero.data.model.CuponAgencia? = null
 
     private var destino: Destino? = null
     private var fechaSeleccionada: String = ""
@@ -165,8 +170,15 @@ class ReservaTourActivity : AppCompatActivity() {
         rgMovilidad = findViewById(R.id.rgMovilidad)
         rgHotel = findViewById(R.id.rgHotel)
         rgGuia = findViewById(R.id.rgGuia)
+        etCodigoCupon = findViewById(R.id.etCodigoCuponReserva)
+        btnAplicarCupon = findViewById(R.id.btnAplicarCuponReserva)
+        tvEstadoCupon = findViewById(R.id.tvEstadoCuponReserva)
         tvCostoTotal = findViewById(R.id.tvCostoTotal)
         btnConfirmarReserva = findViewById(R.id.btnConfirmarReserva)
+
+        btnAplicarCupon.setOnClickListener {
+            aplicarCuponPromocional()
+        }
 
         setSupportActionBar(toolbarReserva)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
@@ -520,13 +532,56 @@ class ReservaTourActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun calcularCostoTotal(): Double {
-        return CotizadorCalculator.calcularTotal(
+    private fun aplicarCuponPromocional() {
+        val codigo = etCodigoCupon.text.toString().trim()
+        if (codigo.isEmpty()) {
+            cuponAplicado = null
+            tvEstadoCupon.visibility = View.GONE
+            actualizarCalculoCosto()
+            return
+        }
+        val encontrado = ServiceLocator.getSqliteDao(this).buscarCuponPorCodigo(codigo)
+        val bruto = CotizadorCalculator.calcularTotal(
             cantidadPasajeros = cantidadPasajeros,
             extraMovilidadPorPersona = extraMovilidad,
             extraHotelPorPersona = extraHotel,
             extraGuiaGrupo = extraGuia
         )
+        val depto = destino?.departamento.orEmpty()
+        val eval = pe.edu.utp.perviajero.domain.CuponDiscountCalculator.validarYAplicar(encontrado, bruto, depto)
+        tvEstadoCupon.visibility = View.VISIBLE
+        if (eval.valido) {
+            cuponAplicado = encontrado
+            tvEstadoCupon.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.colorPrimary))
+            tvEstadoCupon.text = String.format(
+                Locale.US,
+                "✓ %s • Ahorro: S/ %.2f",
+                eval.mensaje,
+                eval.montoDescuento
+            )
+            Toast.makeText(this, eval.mensaje, Toast.LENGTH_SHORT).show()
+        } else {
+            cuponAplicado = null
+            tvEstadoCupon.setTextColor(androidx.core.content.ContextCompat.getColor(this, R.color.colorAccent))
+            tvEstadoCupon.text = "✕ ${eval.mensaje}"
+        }
+        actualizarCalculoCosto()
+    }
+
+    private fun calcularCostoTotal(): Double {
+        val bruto = CotizadorCalculator.calcularTotal(
+            cantidadPasajeros = cantidadPasajeros,
+            extraMovilidadPorPersona = extraMovilidad,
+            extraHotelPorPersona = extraHotel,
+            extraGuiaGrupo = extraGuia
+        )
+        val cupon = cuponAplicado ?: return bruto
+        val eval = pe.edu.utp.perviajero.domain.CuponDiscountCalculator.validarYAplicar(
+            cupon,
+            bruto,
+            destino?.departamento.orEmpty()
+        )
+        return if (eval.valido) eval.totalFinal else bruto
     }
 
     private fun actualizarCalculoCosto() {

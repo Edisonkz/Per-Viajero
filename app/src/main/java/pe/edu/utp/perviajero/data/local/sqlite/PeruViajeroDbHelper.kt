@@ -15,7 +15,7 @@ class PeruViajeroDbHelper(context: Context) :
 
     companion object {
         const val DB_NAME = "peruviajero.db"
-        const val DB_VERSION = 1
+        const val DB_VERSION = 2
 
         // Tabla 1: Presupuesto y Gastos del Viaje
         const val TABLE_GASTOS = "gastos_viaje"
@@ -57,6 +57,13 @@ class PeruViajeroDbHelper(context: Context) :
         const val COL_REGION_APLICA = "region_aplica"
         const val COL_ACTIVO = "activo"
         const val COL_FECHA_VENCIMIENTO = "fecha_vencimiento"
+
+        // Tabla 6: Contacto de Emergencia SOS (v2)
+        const val TABLE_CONTACTO_SOS = "contacto_emergencia"
+        const val COL_NOMBRE_CONTACTO = "nombre"
+        const val COL_TELEFONO = "telefono"
+        const val COL_PARENTESCO = "parentesco"
+        const val COL_MENSAJE_SOS = "mensaje_sos"
     }
 
     override fun onConfigure(db: SQLiteDatabase) {
@@ -135,16 +142,41 @@ class PeruViajeroDbHelper(context: Context) :
             """.trimIndent()
         )
 
+        crearTablaContactoSos(db)
         poblarDatosIniciales(db)
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        db.execSQL("DROP TABLE IF EXISTS $TABLE_BITACORA")
-        db.execSQL("DROP TABLE IF EXISTS $TABLE_GASTOS")
-        db.execSQL("DROP TABLE IF EXISTS $TABLE_EQUIPAJE")
-        db.execSQL("DROP TABLE IF EXISTS $TABLE_CUPONES")
-        db.execSQL("DROP TABLE IF EXISTS $TABLE_PASAPORTE")
-        onCreate(db)
+        if (oldVersion < 2) {
+            // Migración segura no destructiva v1 -> v2 (conserva todos los datos existentes)
+            crearTablaContactoSos(db)
+        }
+    }
+
+    private fun crearTablaContactoSos(db: SQLiteDatabase) {
+        db.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS $TABLE_CONTACTO_SOS (
+                $COL_ID INTEGER PRIMARY KEY,
+                $COL_NOMBRE_CONTACTO TEXT NOT NULL,
+                $COL_TELEFONO TEXT NOT NULL,
+                $COL_PARENTESCO TEXT NOT NULL DEFAULT 'Familiar',
+                $COL_MENSAJE_SOS TEXT NOT NULL DEFAULT 'Necesito ayuda urgente. Esta es mi ubicación GPS actual en Perú:'
+            )
+            """.trimIndent()
+        )
+        db.insertWithOnConflict(
+            TABLE_CONTACTO_SOS,
+            null,
+            ContentValues().apply {
+                put(COL_ID, 1)
+                put(COL_NOMBRE_CONTACTO, "Contacto de Emergencia")
+                put(COL_TELEFONO, "984112233")
+                put(COL_PARENTESCO, "Familiar")
+                put(COL_MENSAJE_SOS, "Necesito ayuda urgente. Esta es mi ubicación GPS actual en Perú:")
+            },
+            SQLiteDatabase.CONFLICT_IGNORE
+        )
     }
 
     private fun poblarDatosIniciales(db: SQLiteDatabase) {

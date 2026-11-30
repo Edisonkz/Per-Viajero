@@ -54,6 +54,14 @@ data class CuponAgencia(
     val fechaVencimiento: String
 ) : Serializable
 
+data class ContactoEmergencia(
+    val id: Long = 1L,
+    val nombre: String,
+    val telefono: String,
+    val parentesco: String = "Familiar",
+    val mensajeSos: String = "Necesito ayuda urgente. Esta es mi ubicación GPS actual en Perú:"
+) : Serializable
+
 data class SqliteResumenDiagnostico(
     val dbName: String,
     val dbVersion: Int,

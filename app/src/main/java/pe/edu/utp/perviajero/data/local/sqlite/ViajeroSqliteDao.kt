@@ -2,6 +2,7 @@ package pe.edu.utp.perviajero.data.local.sqlite
 
 import android.content.ContentValues
 import android.content.Context
+import pe.edu.utp.perviajero.data.model.ContactoEmergencia
 import pe.edu.utp.perviajero.data.model.CuponAgencia
 import pe.edu.utp.perviajero.data.model.GastoViaje
 import pe.edu.utp.perviajero.data.model.ItemEquipaje
@@ -374,6 +375,98 @@ class ViajeroSqliteDao(
         }
         return dbHelper.writableDatabase.insertWithOnConflict(
             PeruViajeroDbHelper.TABLE_CUPONES,
+            null,
+            cv,
+            android.database.sqlite.SQLiteDatabase.CONFLICT_REPLACE
+        )
+    }
+
+    fun buscarCuponPorCodigo(codigo: String): CuponAgencia? {
+        val clean = codigo.trim().uppercase()
+        if (clean.isEmpty()) return null
+        dbHelper.readableDatabase.query(
+            PeruViajeroDbHelper.TABLE_CUPONES,
+            null,
+            "UPPER(${PeruViajeroDbHelper.COL_CODIGO}) = ?",
+            arrayOf(clean),
+            null,
+            null,
+            null,
+            "1"
+        ).use { c ->
+            if (!c.moveToFirst()) return null
+            return CuponAgencia(
+                id = c.getLong(c.getColumnIndexOrThrow(PeruViajeroDbHelper.COL_ID)),
+                codigo = c.getString(c.getColumnIndexOrThrow(PeruViajeroDbHelper.COL_CODIGO)),
+                titulo = c.getString(c.getColumnIndexOrThrow(PeruViajeroDbHelper.COL_TITULO)),
+                descuentoPorcentaje = c.getInt(c.getColumnIndexOrThrow(PeruViajeroDbHelper.COL_DESCUENTO)),
+                regionAplica = c.getString(c.getColumnIndexOrThrow(PeruViajeroDbHelper.COL_REGION_APLICA)),
+                activo = c.getInt(c.getColumnIndexOrThrow(PeruViajeroDbHelper.COL_ACTIVO)) == 1,
+                fechaVencimiento = c.getString(c.getColumnIndexOrThrow(PeruViajeroDbHelper.COL_FECHA_VENCIMIENTO))
+            )
+        }
+    }
+
+    fun toggleCuponActivo(id: Long, activo: Boolean): Int {
+        val cv = ContentValues().apply {
+            put(PeruViajeroDbHelper.COL_ACTIVO, if (activo) 1 else 0)
+        }
+        return dbHelper.writableDatabase.update(
+            PeruViajeroDbHelper.TABLE_CUPONES,
+            cv,
+            "${PeruViajeroDbHelper.COL_ID} = ?",
+            arrayOf(id.toString())
+        )
+    }
+
+    fun eliminarCupon(id: Long): Int {
+        return dbHelper.writableDatabase.delete(
+            PeruViajeroDbHelper.TABLE_CUPONES,
+            "${PeruViajeroDbHelper.COL_ID} = ?",
+            arrayOf(id.toString())
+        )
+    }
+
+    // ======================== 5B. CONTACTO DE EMERGENCIA SOS ========================
+
+    fun obtenerContactoEmergencia(): ContactoEmergencia {
+        dbHelper.readableDatabase.query(
+            PeruViajeroDbHelper.TABLE_CONTACTO_SOS,
+            null,
+            "${PeruViajeroDbHelper.COL_ID} = 1",
+            null,
+            null,
+            null,
+            null,
+            "1"
+        ).use { c ->
+            if (c.moveToFirst()) {
+                return ContactoEmergencia(
+                    id = c.getLong(c.getColumnIndexOrThrow(PeruViajeroDbHelper.COL_ID)),
+                    nombre = c.getString(c.getColumnIndexOrThrow(PeruViajeroDbHelper.COL_NOMBRE_CONTACTO)),
+                    telefono = c.getString(c.getColumnIndexOrThrow(PeruViajeroDbHelper.COL_TELEFONO)),
+                    parentesco = c.getString(c.getColumnIndexOrThrow(PeruViajeroDbHelper.COL_PARENTESCO)),
+                    mensajeSos = c.getString(c.getColumnIndexOrThrow(PeruViajeroDbHelper.COL_MENSAJE_SOS))
+                )
+            }
+        }
+        return ContactoEmergencia(
+            nombre = "Contacto de Emergencia",
+            telefono = "984112233",
+            parentesco = "Familiar"
+        )
+    }
+
+    fun guardarContactoEmergencia(contacto: ContactoEmergencia) {
+        val cv = ContentValues().apply {
+            put(PeruViajeroDbHelper.COL_ID, 1L)
+            put(PeruViajeroDbHelper.COL_NOMBRE_CONTACTO, contacto.nombre.trim())
+            put(PeruViajeroDbHelper.COL_TELEFONO, contacto.telefono.trim())
+            put(PeruViajeroDbHelper.COL_PARENTESCO, contacto.parentesco.trim().ifEmpty { "Familiar" })
+            put(PeruViajeroDbHelper.COL_MENSAJE_SOS, contacto.mensajeSos.trim())
+        }
+        dbHelper.writableDatabase.insertWithOnConflict(
+            PeruViajeroDbHelper.TABLE_CONTACTO_SOS,
             null,
             cv,
             android.database.sqlite.SQLiteDatabase.CONFLICT_REPLACE

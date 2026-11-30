@@ -56,6 +56,7 @@ object VoucherDialogHelper {
         val tvTicketMetodoPago: TextView = dialogView.findViewById(R.id.tvTicketMetodoPago)
         val btnTicketMaps: MaterialButton = dialogView.findViewById(R.id.btnTicketMaps)
         val btnTicketCompartir: MaterialButton = dialogView.findViewById(R.id.btnTicketCompartir)
+        val btnTicketImprimirPdf: MaterialButton = dialogView.findViewById(R.id.btnTicketImprimirPdf)
 
         boardingBg.setTearLineBottomOffsetRatio(0.24f)
         qrVoucher.setCode("${reserva.codigoReserva}|${reserva.destinoId}|${reserva.costoTotal}")
@@ -107,6 +108,10 @@ object VoucherDialogHelper {
 
         btnTicketCompartir.setOnClickListener {
             shareVoucherText(context, reserva, empresa)
+        }
+
+        btnTicketImprimirPdf.setOnClickListener {
+            pe.edu.utp.perviajero.util.TicketPdfPrinterHelper.imprimirBoletoPdf(context, reserva, empresa)
         }
 
         dialog.show()
