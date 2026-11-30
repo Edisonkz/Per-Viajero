@@ -18,21 +18,35 @@ class ReservaService(
     companion object {
         private const val ASSET_RESERVAS = "services/reservas.json"
         private const val KEY_RESERVAS = "key_reservas"
+        private const val KEY_RESERVAS_SEED_VER = "key_reservas_seed_ver"
+        private const val CURRENT_SEED_VER = "v2_demo"
     }
 
     fun getReservas(): List<Reserva> {
+        val seedVersion = prefs.getRawString(KEY_RESERVAS_SEED_VER)
         val json = prefs.getRawString(KEY_RESERVAS)
-        if (!json.isNullOrEmpty()) {
+        val existentes: List<Reserva> = if (!json.isNullOrEmpty()) {
             try {
                 val type = object : TypeToken<List<Reserva>>() {}.type
-                val list: List<Reserva>? = gson.fromJson(json, type)
-                if (list != null) return list
-            } catch (_: Exception) { }
+                gson.fromJson<List<Reserva>>(json, type).orEmpty()
+            } catch (_: Exception) {
+                emptyList()
+            }
+        } else {
+            emptyList()
         }
+
+        if (seedVersion == CURRENT_SEED_VER && existentes.isNotEmpty()) {
+            return existentes
+        }
+
         val type = object : TypeToken<List<Reserva>>() {}.type
         val seed = JsonAssetReader.read<List<Reserva>>(context, ASSET_RESERVAS, type).orEmpty()
-        guardarLista(seed)
-        return seed
+        val codigosExistentes = existentes.map { it.codigoReserva }.toSet()
+        val combinadas = existentes + seed.filterNot { it.codigoReserva in codigosExistentes }
+        prefs.putRawString(KEY_RESERVAS_SEED_VER, CURRENT_SEED_VER)
+        guardarLista(combinadas)
+        return combinadas
     }
 
     fun guardarReserva(reserva: Reserva) {

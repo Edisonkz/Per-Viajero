@@ -359,11 +359,15 @@ class OnboardingActivity : AppCompatActivity() {
             return
         }
 
-        val intent = Intent(this, MainActivity::class.java).apply {
-            if (abrirLogin) {
-                putExtra(MainActivity.EXTRA_OPEN_LOGIN, true)
+        val intent = if (!fromDrawer) {
+            Intent(this, LoginActivity::class.java).apply {
+                putExtra(LoginActivity.EXTRA_AS_ENTRY, true)
             }
-            if (fromDrawer) {
+        } else {
+            Intent(this, MainActivity::class.java).apply {
+                if (abrirLogin) {
+                    putExtra(MainActivity.EXTRA_OPEN_LOGIN, true)
+                }
                 addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             }
         }

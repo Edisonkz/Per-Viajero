@@ -261,8 +261,12 @@ class AjustesFragment : Fragment() {
             if (sessionRepo.isLoggedIn()) {
                 sessionRepo.logout()
                 Toast.makeText(requireContext(), "Sesión cerrada correctamente", Toast.LENGTH_SHORT).show()
-                configurarPerfilYRoles()
-                (activity as? MainActivity)?.actualizarNavegacionPorRol()
+                val loginIntent = Intent(requireContext(), LoginActivity::class.java).apply {
+                    putExtra(LoginActivity.EXTRA_AS_ENTRY, true)
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                }
+                startActivity(loginIntent)
+                requireActivity().finish()
             } else {
                 startActivity(Intent(requireContext(), LoginActivity::class.java))
             }

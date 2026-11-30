@@ -5,6 +5,10 @@
     <item android:title="Herramientas del Viajero">
         <menu>
             <item
+                android:id="@+id/drawer_mapa_explorador"
+                android:icon="@drawable/ic_map_route"
+                android:title="Mapa Explorador Nacional" />
+            <item
                 android:id="@+id/drawer_mapa_gps"
                 android:icon="@drawable/ic_location"
                 android:title="Mapa GPS y Rutas" />
@@ -12,14 +16,6 @@
                 android:id="@+id/drawer_brujula"
                 android:icon="@drawable/ic_compass"
                 android:title="Brújula Offline" />
-            <item
-                android:id="@+id/drawer_itinerario"
-                android:icon="@drawable/ic_calendar"
-                android:title="Mi Itinerario Semanal" />
-            <item
-                android:id="@+id/drawer_guia_iperu"
-                android:icon="@drawable/ic_guia"
-                android:title="Guía e IPERÚ" />
             <item
                 android:id="@+id/drawer_presupuesto"
                 android:icon="@drawable/ic_receipt"
@@ -33,17 +29,9 @@
                 android:icon="@drawable/ic_star"
                 android:title="Pasaporte y Cupones Perú" />
             <item
-                android:id="@+id/drawer_mapa_explorador"
-                android:icon="@drawable/ic_map_route"
-                android:title="Mapa Explorador Nacional" />
-            <item
-                android:id="@+id/drawer_comparador"
-                android:icon="@drawable/ic_destinos"
-                android:title="Comparador de Destinos" />
-            <item
-                android:id="@+id/drawer_utilidades"
-                android:icon="@drawable/ic_explore_mountain"
-                android:title="Moneda, Altitud y Quechua" />
+                android:id="@+id/drawer_guia_iperu"
+                android:icon="@drawable/ic_guia"
+                android:title="Guía e IPERÚ" />
             <item
                 android:id="@+id/drawer_sos"
                 android:icon="@drawable/ic_notifications"

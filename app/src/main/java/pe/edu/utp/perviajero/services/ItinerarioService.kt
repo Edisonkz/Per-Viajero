@@ -39,11 +39,14 @@ class ItinerarioService(
         private const val ASSET_ITINERARIO = "services/itinerario.json"
         private const val ASSET_SUGERENCIAS = "services/sugerencias_semanales.json"
         private const val KEY_ITINERARIO = "key_itinerario"
+        private const val KEY_ITINERARIO_SEED_VER = "key_itinerario_seed_ver"
+        private const val CURRENT_SEED_VER = "v2_demo"
     }
 
     fun getActividades(): List<ActividadItinerario> {
+        val seedVersion = prefs.getRawString(KEY_ITINERARIO_SEED_VER)
         val json = prefs.getRawString(KEY_ITINERARIO)
-        if (!json.isNullOrEmpty()) {
+        if (seedVersion == CURRENT_SEED_VER && !json.isNullOrEmpty()) {
             try {
                 val type = object : TypeToken<List<ActividadItinerario>>() {}.type
                 val list: List<ActividadItinerario>? = gson.fromJson(json, type)
@@ -67,6 +70,7 @@ class ItinerarioService(
                 fotoUri = dto.fotoUri
             )
         }
+        prefs.putRawString(KEY_ITINERARIO_SEED_VER, CURRENT_SEED_VER)
         guardarLista(seed)
         return seed
     }

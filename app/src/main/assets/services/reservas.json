@@ -45,11 +45,11 @@
     "cantidadPersonas": 4,
     "listaPasajeros": [
       {
-        "nombresApellidos": "Gerson Administrador Flores",
+        "nombresApellidos": "Kevin Turista Quispe",
         "tipoDocumento": "DNI",
-        "numeroDocumento": "71239845",
-        "edad": 24,
-        "telefono": "956123456"
+        "numeroDocumento": "74891234",
+        "edad": 23,
+        "telefono": "984112233"
       },
       {
         "nombresApellidos": "Lucía Ramos Valdivia",
@@ -82,5 +82,82 @@
     "estado": "En Ruta",
     "usuarioNombre": "Kevin Turista",
     "usuarioEmail": "kevin@peruviajero.pe"
+  },
+  {
+    "codigoReserva": "PV-2026-5074",
+    "destinoId": "2",
+    "destinoNombre": "Cañón del Colca",
+    "destinoFoto": "https://images.unsplash.com/photo-1580619305218-8423a7ef79b4?w=800",
+    "fechaSalida": "08/11/2026",
+    "terminalEmbarque": "Terminal Terrestre Arequipa",
+    "horarioSalida": "05:30 AM",
+    "cantidadPersonas": 2,
+    "listaPasajeros": [
+      {
+        "nombresApellidos": "Kevin Turista Quispe",
+        "tipoDocumento": "DNI",
+        "numeroDocumento": "74891234",
+        "edad": 23,
+        "telefono": "984112233"
+      },
+      {
+        "nombresApellidos": "Diego Salas Mendoza",
+        "tipoDocumento": "DNI",
+        "numeroDocumento": "75332198",
+        "edad": 24,
+        "telefono": "954223344"
+      }
+    ],
+    "tipoMovilidad": "Sprinter Turística VIP",
+    "categoriaHotel": "Lodge Andino 3★",
+    "guiaTuristico": "Guía Oficial MINCETUR",
+    "costoTotal": 480.0,
+    "metodoPago": "Yape Móvil",
+    "numeroOperacion": "OP-55012",
+    "estado": "Completada",
+    "usuarioNombre": "Kevin Turista",
+    "usuarioEmail": "kevin@peruviajero.pe"
+  },
+  {
+    "codigoReserva": "PV-2026-6621",
+    "destinoId": "3",
+    "destinoNombre": "Oasis de Huacachina",
+    "destinoFoto": "https://images.unsplash.com/photo-1531968455001-5c5272a41129?w=800",
+    "fechaSalida": "28/11/2026",
+    "terminalEmbarque": "Terminal Javier Prado (La Victoria)",
+    "horarioSalida": "06:00 AM",
+    "cantidadPersonas": 3,
+    "listaPasajeros": [
+      {
+        "nombresApellidos": "Edison Viajero Paredes",
+        "tipoDocumento": "DNI",
+        "numeroDocumento": "70112233",
+        "edad": 24,
+        "telefono": "991223344"
+      },
+      {
+        "nombresApellidos": "Valeria Cruz León",
+        "tipoDocumento": "DNI",
+        "numeroDocumento": "71445566",
+        "edad": 23,
+        "telefono": "991556677"
+      },
+      {
+        "nombresApellidos": "Mateo Vargas Pino",
+        "tipoDocumento": "DNI",
+        "numeroDocumento": "72889900",
+        "edad": 25,
+        "telefono": "991889900"
+      }
+    ],
+    "tipoMovilidad": "Minibús Panorámico",
+    "categoriaHotel": "Hotel Turista 3★",
+    "guiaTuristico": "Guía Oficial en Español",
+    "costoTotal": 540.0,
+    "metodoPago": "Plin Interbank",
+    "numeroOperacion": "OP-66218",
+    "estado": "Confirmada",
+    "usuarioNombre": "Edison Viajero",
+    "usuarioEmail": "edison@peruviajero.pe"
   }
 ]

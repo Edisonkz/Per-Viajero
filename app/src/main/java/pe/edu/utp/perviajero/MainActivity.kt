@@ -461,14 +461,11 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
         when (item.itemId) {
             R.id.drawer_mapa_gps -> abrirMapaDestinoPrincipal()
             R.id.drawer_brujula -> startActivity(Intent(this, BrujulaActivity::class.java))
-            R.id.drawer_itinerario -> seleccionarTab(MainTab.ITINERARIO)
             R.id.drawer_guia_iperu -> startActivity(Intent(this, GuiaViajeActivity::class.java))
             R.id.drawer_presupuesto -> startActivity(Intent(this, pe.edu.utp.perviajero.ui.PresupuestoViajeActivity::class.java))
             R.id.drawer_equipaje_diario -> startActivity(Intent(this, pe.edu.utp.perviajero.ui.EquipajeChecklistActivity::class.java))
             R.id.drawer_pasaporte -> startActivity(Intent(this, pe.edu.utp.perviajero.ui.PasaporteViajeroActivity::class.java))
             R.id.drawer_mapa_explorador -> startActivity(Intent(this, pe.edu.utp.perviajero.ui.MapaExploradorActivity::class.java))
-            R.id.drawer_comparador -> startActivity(Intent(this, pe.edu.utp.perviajero.ui.ComparadorDestinosActivity::class.java))
-            R.id.drawer_utilidades -> startActivity(Intent(this, pe.edu.utp.perviajero.ui.UtilidadesViajeroActivity::class.java))
             R.id.drawer_sos -> startActivity(Intent(this, pe.edu.utp.perviajero.ui.SosEmergenciaActivity::class.java))
             R.id.drawer_admin_inicio -> seleccionarTab(MainTab.EXPLORAR)
             R.id.drawer_admin_reservas -> seleccionarTab(MainTab.COMUNIDAD)
@@ -499,8 +496,12 @@ class MainActivity : AppCompatActivity(), NavigationView.OnNavigationItemSelecte
                 if (sessionRepo.isLoggedIn()) {
                     sessionRepo.logout()
                     Toast.makeText(this, "Sesión cerrada correctamente", Toast.LENGTH_SHORT).show()
-                    actualizarDrawerHeaderYMenu()
-                    actualizarNavegacionPorRol()
+                    val loginIntent = Intent(this, LoginActivity::class.java).apply {
+                        putExtra(LoginActivity.EXTRA_AS_ENTRY, true)
+                        flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                    }
+                    startActivity(loginIntent)
+                    finish()
                 } else {
                     startActivity(Intent(this, LoginActivity::class.java))
                 }

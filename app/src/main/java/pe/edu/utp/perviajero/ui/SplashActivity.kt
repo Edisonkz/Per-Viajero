@@ -35,7 +35,9 @@ class SplashActivity : AppCompatActivity() {
         val destino = if (sessionRepo.isFirstRun()) {
             Intent(this, OnboardingActivity::class.java)
         } else {
-            Intent(this, MainActivity::class.java)
+            Intent(this, LoginActivity::class.java).apply {
+                putExtra(LoginActivity.EXTRA_AS_ENTRY, true)
+            }
         }
         startActivity(destino)
         @Suppress("DEPRECATION")
